@@ -1,10 +1,11 @@
-"""Avaliação exploratória com eventos inteiramente separados entre treino e teste."""
+"""Avaliação exploratória com acontecimentos separados e pares únicos."""
 import json
 from itertools import combinations
 from pathlib import Path
-from prisma_neural import train, suggest
-from sklearn.metrics.pairwise import cosine_similarity
+
 import numpy as np
+from sklearn.metrics.pairwise import cosine_similarity
+from prisma_neural import train, suggest
 
 
 def main():
@@ -15,24 +16,31 @@ def main():
     pairs = [{'a': a['id'], 'b': b['id'], 'relacionadas': a['evento'] == b['evento']}
              for a, b in combinations(training, 2)]
     model = train(training, pairs)
-    result = suggest(model, testing, top_k=1)
     events = {a['id']: a['evento'] for a in testing}
-    hits = sum(row['candidata'] is not None and events[row['origem']] == events[row['candidata']] for row in result)
-    all_pairs = suggest(model, testing, top_k=len(testing)-1)
-    positives = [r for r in all_pairs if r['candidata'] is not None and events[r['origem']] == events[r['candidata']]]
-    negatives = [r for r in all_pairs if r['candidata'] is not None and events[r['origem']] != events[r['candidata']]]
-    tp = sum(r['pontuacao_verificadora'] >= .5 for r in positives)
-    fp = sum(r['pontuacao_verificadora'] >= .5 for r in negatives)
+    results = suggest(model, testing, top_k=len(testing)-1)
+    top = suggest(model, testing, top_k=1)
+    hits = sum(r['candidata'] is not None and events[r['origem']] == events[r['candidata']] for r in top)
+    unique = [r for r in results if r['candidata'] is not None and r['origem'] < r['candidata']]
+    abstained = sum(1 for r in results if r['candidata'] is None)
+    positives = [r for r in unique if events[r['origem']] == events[r['candidata']]]
+    negatives = [r for r in unique if events[r['origem']] != events[r['candidata']]]
+    threshold = .5  # referência fixa, sem ajuste ao conjunto de teste
+    tp = sum(r['pontuacao_verificadora'] >= threshold for r in positives)
+    fp = sum(r['pontuacao_verificadora'] >= threshold for r in negatives)
     vectors = model['vectorizer'].transform([a['texto'] for a in testing])
     sim = cosine_similarity(vectors)
     np.fill_diagonal(sim, -1)
     baseline = sum(testing[i]['evento'] == testing[j]['evento'] for i, j in enumerate(sim.argmax(axis=1)))
-    print(json.dumps({'baseline_tfidf_top1': baseline, 'verificadora_limiar_experimental': 0.5,
-                      'pares_positivos': len(positives), 'verdadeiros_positivos': tp,
-                      'pares_negativos': len(negatives), 'falsos_positivos': fp,
-                      'treino_noticias': len(training), 'treino_pares': len(pairs),
-                      'teste_noticias': len(testing), 'acertos_top1': hits,
-                      'resultados': result, 'observacao': 'Amostra pequena; resumos humanos de fontes reais; não valida eficácia geral.'},
+    print(json.dumps({'treino_noticias': len(training), 'treino_eventos': len({a['evento'] for a in training}),
+                      'treino_pares': len(pairs), 'teste_noticias': len(testing),
+                      'teste_eventos': len({a['evento'] for a in testing}), 'sem_comparacao': abstained,
+                      'acertos_top1_exploradora': hits, 'baseline_tfidf_top1': baseline,
+                      'verificadora_limiar_experimental': threshold, 'pares_unicos_positivos': len(positives),
+                      'verdadeiros_positivos': tp, 'pares_unicos_negativos': len(negatives),
+                      'falsos_positivos': fp, 'precisao': tp/(tp+fp) if tp+fp else None,
+                      'revocacao': tp/len(positives) if positives else None,
+                      'resultados_top1': top,
+                      'observacao': 'Amostra pequena de resumos autorais baseados em fontes reais; pontuação não é probabilidade calibrada.'},
                      ensure_ascii=False, indent=2))
 
 if __name__ == '__main__':
