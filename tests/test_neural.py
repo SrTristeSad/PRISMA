@@ -52,6 +52,10 @@ class VocabularyTests(unittest.TestCase):
         a, b = np.array([0.1, 0.3]), np.array([0.4, 0.2])
         x, y = np.array([1., 0., 0.]), np.array([0.6, 0.8, 0.])
         np.testing.assert_allclose(pair_features(a, b, x, y), pair_features(b, a, y, x))
+        np.testing.assert_allclose(pair_features(a, b, x, y, 'evento 2019', 'evento 2013'),
+                                   pair_features(b, a, y, x, 'evento 2013', 'evento 2019'))
+        self.assertEqual(pair_features(a, b, x, y, 'evento 2019', 'evento 2013')[-1], 1.0)
+        self.assertEqual(pair_features(a, b, x, y, 'evento 2019', 'data ausente')[-1], 0.0)
 
     def test_real_events_do_not_leak_between_splits(self):
         data = json.loads((ROOT / 'neural/amostra_real.json').read_text(encoding='utf-8'))
