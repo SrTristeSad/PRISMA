@@ -2,6 +2,9 @@ name: Avaliação das redes
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/avaliar-redes.yml'
 
 permissions:
   contents: read
@@ -27,25 +30,27 @@ jobs:
       - name: Validar somente nos acontecimentos de treino
         run: |
           set -o pipefail
-          python neural/validar_treino.py --particoes 3 | tee validacao-treino.json
-          python neural/validar_treino.py --particoes 4 | tee validacao-treino-4.json
+          python neural/validar_treino.py --particoes 3 --treino-ampliado neural/amostra_treino_ampliado.json | tee validacao-treino.json
+          python neural/validar_treino.py --particoes 4 --treino-ampliado neural/amostra_treino_ampliado.json | tee validacao-treino-4.json
       - name: Avaliar notícias reais
         run: |
           set -o pipefail
-          python neural/avaliar_real.py --modelo modelo-experimental.joblib | tee avaliacao.json
-      - name: Comparar v9 e v10 em acontecimentos inéditos
+          python neural/avaliar_real.py --treino-ampliado neural/amostra_treino_ampliado.json --modelo modelo-experimental.joblib | tee avaliacao.json
+      - name: Comparar v10 e v11 no teste externo
         run: |
           set -o pipefail
-          git show 6fe56f3aa5d6e0443aaf6ff49cf3094f66c0a273:neural/prisma_neural.py > "$RUNNER_TEMP/prisma_v9.py"
-          python neural/avaliar_real.py --teste-externo neural/amostra_independente.json --referencia "$RUNNER_TEMP/prisma_v9.py" | tee independente-v9.json
-          python neural/avaliar_real.py --teste-externo neural/amostra_independente.json | tee independente-v10.json
+          git show cb37816cb6377caf93af0748e115e048c4ff452c:neural/prisma_neural.py > "$RUNNER_TEMP/prisma_v10.py"
+          python neural/avaliar_real.py --teste-externo neural/amostra_independente.json --referencia "$RUNNER_TEMP/prisma_v10.py" | tee independente-v10.json
+          python neural/avaliar_real.py --treino-ampliado neural/amostra_treino_ampliado.json --teste-externo neural/amostra_independente.json --referencia "$RUNNER_TEMP/prisma_v10.py" | tee independente-v10-ampliado.json
+          python neural/avaliar_real.py --treino-ampliado neural/amostra_treino_ampliado.json --teste-externo neural/amostra_independente.json | tee independente-v11.json
       - uses: actions/upload-artifact@v4
         with:
           name: avaliacao-redes
           path: |
             avaliacao.json
-            independente-v9.json
             independente-v10.json
+            independente-v10-ampliado.json
+            independente-v11.json
             validacao-treino.json
             validacao-treino-4.json
             modelo-experimental.joblib
