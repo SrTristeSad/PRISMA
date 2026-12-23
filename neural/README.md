@@ -138,3 +138,38 @@ O CI compara a v10 treinada na base original, a v10 com dados ampliados e
 a v11 com dados ampliados, mantendo os mesmos 20 textos externos. São
 avaliações de desenvolvimento, não uma estimativa independente de uso
 futuro, pois os resultados anteriores do conjunto externo já eram conhecidos.
+
+## Versão 12: mais diversidade e comparação específica
+
+A ampliação mantém todos os 44 resumos anteriores e acrescenta 44 resumos
+sobre 22 outros acontecimentos em esporte, saúde, educação, ambiente,
+agricultura, trabalho, cultura, tecnologia, infraestrutura e política.
+A base de treinamento combinada passa de 68 para 112 textos e de 34 para
+56 acontecimentos, com 13 setores catalogados na ampliação. As fontes
+pertencem ao grupo Globo; alguns resumos do mesmo fato derivam da mesma
+página de cobertura. Os textos não são cópias integrais das reportagens.
+A classificação continua sendo por acontecimento específico, não por tema.
+
+A exploradora mantém 50 neurônios ocultos e acrescenta ao ranking sinais
+heurísticos de prefixos de palavras e termos iniciados por maiúsculas
+(não são lematização ou reconhecimento de entidades). A verificadora
+mantém seus 50 neurônios, usando 14 indicadores em vez de 10: os quatro
+novos medem sobreposição de prefixos, sobreposição e conflito de termos
+capitalizados, e cobertura do vocabulário. O treinamento da verificadora
+usa duas organizações das partições por acontecimento (3 e 4 grupos);
+o mesmo par pode gerar características diferentes em mais de uma
+partição. As explorações auxiliares são temporárias e não aumentam
+o número de redes armazenadas no modelo final. Os ajustes foram
+comparados somente na validação do treino ampliado. O corte 0,50 não muda.
+
+`amostra_independente_v12.json` é uma nova avaliação, com 14 resumos
+de sete acontecimentos não presentes nos três arquivos anteriores.
+Nenhum texto dessa amostra integra o treinamento nem foi usado para
+selecionar os ajustes. O CI preserva as duas avaliações anteriores e
+compara v11 e v12 usando o mesmo ambiente e os dados ampliados, além da
+referência da v11 com seus 68 textos. O tamanho reduzido e os resumos
+autorais não permitem inferir desempenho em acervos completos.
+
+```sh
+python neural/avaliar_real.py --treino-ampliado neural/amostra_treino_ampliado.json --teste-externo neural/amostra_independente_v12.json
+```
