@@ -2,6 +2,7 @@
 """PRISMA: agrupamento experimental; modelos são sempre arquivos locais confiáveis."""
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -28,7 +29,7 @@ def load_articles(path):
     return data
 
 
-def pair_features(a, b, text_a=None, text_b=None):
+def pair_features(a, b, text_a=None, text_b=None, raw_a=None, raw_b=None):
     features = np.concatenate((np.abs(a - b), a * b))
     if text_a is None or text_b is None:
         return features  # modelos versão 1
@@ -36,7 +37,14 @@ def pair_features(a, b, text_a=None, text_b=None):
     active_a, active_b = text_a > 0, text_b > 0
     union = np.count_nonzero(active_a | active_b)
     overlap = np.count_nonzero(active_a & active_b) / union if union else 0.0
-    return np.concatenate((features, [lexical_cosine, overlap]))
+    features = np.concatenate((features, [lexical_cosine, overlap]))
+    if raw_a is not None and raw_b is not None:
+        years_a = set(re.findall(r'\b(?:19|20)\d{2}\b', raw_a))
+        years_b = set(re.findall(r'\b(?:19|20)\d{2}\b', raw_b))
+        both = bool(years_a and years_b)
+        features = np.concatenate((features, [float(both and bool(years_a & years_b)),
+                                               float(both and years_a.isdisjoint(years_b))]))
+    return features
 
 
 def encode(bundle, articles):
@@ -53,7 +61,7 @@ def train(articles, pairs, max_features=512):
     explorer = MLPRegressor(hidden_layer_sizes=(50,), activation='relu', max_iter=400,
                             random_state=SEED, early_stopping=False)
     explorer.fit(x, x)
-    bundle = {'version': 2, 'vectorizer': vectorizer, 'explorer': explorer, 'verifier': None}
+    bundle = {'version': 3, 'vectorizer': vectorizer, 'explorer': explorer, 'verifier': None}
     if pairs:
         by_id = {a['id']: i for i, a in enumerate(articles)}
         embeddings = encode(bundle, articles)
@@ -68,7 +76,8 @@ def train(articles, pairs, max_features=512):
                 raise ValueError('Par repetido: ' + ', '.join(key))
             seen.add(key)
             i, j = by_id[left], by_id[right]
-            features.append(pair_features(embeddings[i], embeddings[j], x[i], x[j]))
+            features.append(pair_features(embeddings[i], embeddings[j], x[i], x[j],
+                                          articles[i]['texto'], articles[j]['texto']))
             labels.append(int(label))
         if set(labels) != {0, 1}:
             raise ValueError('A verificadora precisa de exemplos relacionados e não relacionados.')
@@ -90,6 +99,9 @@ def suggest(bundle, articles, top_k=3):
     embeddings = encode(bundle, articles)
     dense_vectors = vectors.toarray()
     similarity = cosine_similarity(embeddings)
+    lexical_similarity = cosine_similarity(vectors)
+    # Combinação fixa, escolhida antes de medir o novo conjunto reservado.
+    ranking = 0.3 * similarity + 0.7 * lexical_similarity if bundle.get('version', 1) >= 3 else similarity
     records = []
     for i, article in enumerate(articles):
         if not recognized[i]:
@@ -98,20 +110,24 @@ def suggest(bundle, articles, top_k=3):
                             'situacao': 'vocabulário desconhecido; revisão humana necessária'})
             continue
         candidates = sorted((j for j in range(len(articles)) if j != i and recognized[j]),
-                            key=lambda j: (-similarity[i, j], articles[j]['id']))[:top_k]
+                            key=lambda j: (-ranking[i, j], articles[j]['id']))[:top_k]
         if not candidates:
             records.append({'origem': article['id'], 'candidata': None,
                             'semelhanca_exploradora': None, 'pontuacao_verificadora': None,
                             'situacao': 'sem candidata com vocabulário reconhecido'})
         for j in candidates:
             verifier = bundle['verifier']
-            if bundle.get('version', 1) >= 2:
+            if bundle.get('version', 1) >= 3:
+                features = pair_features(embeddings[i], embeddings[j], dense_vectors[i], dense_vectors[j],
+                                         articles[i]['texto'], articles[j]['texto'])
+            elif bundle.get('version', 1) >= 2:
                 features = pair_features(embeddings[i], embeddings[j], dense_vectors[i], dense_vectors[j])
             else:
                 features = pair_features(embeddings[i], embeddings[j])
             score = None if verifier is None else float(verifier.predict_proba(features.reshape(1, -1))[0, 1])
             records.append({'origem': article['id'], 'candidata': articles[j]['id'],
                             'semelhanca_exploradora': round(float(similarity[i, j]), 4),
+                            'pontuacao_busca': round(float(ranking[i, j]), 4),
                             'pontuacao_verificadora': None if score is None else round(score, 4),
                             'situacao': 'revisão humana necessária'})
     return records
