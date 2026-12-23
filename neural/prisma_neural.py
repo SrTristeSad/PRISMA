@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""PRISMA: agrupamento experimental; modelos são sempre arquivos locais confiáveis."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import joblib
+import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+from sklearn.neural_network import MLPClassifier, MLPRegressor
+
+SEED = 42
+
+
+def load_articles(path):
+    data = json.loads(Path(path).read_text(encoding='utf-8'))
+    if not isinstance(data, list) or len(data) < 2:
+        raise ValueError('O arquivo deve conter uma lista com pelo menos duas notícias.')
+    ids = set()
+    for item in data:
+        if not isinstance(item, dict) or not isinstance(item.get('id'), str) or not item['id'] or item['id'] in ids:
+            raise ValueError('Cada notícia deve possuir id textual único e não vazio.')
+        if not isinstance(item.get('texto'), str) or not item['texto'].strip():
+            raise ValueError('Cada notícia deve possuir texto não vazio.')
+        ids.add(item['id'])
+    return data
+
+
+def pair_features(a, b):
+    return np.concatenate((np.abs(a - b), a * b))
+
+
+def encode(bundle, articles):
+    x = bundle['vectorizer'].transform([a['texto'] for a in articles]).toarray()
+    # A camada escondida da exploradora é a representação aprendida de 50 neurônios.
+    return np.maximum(0, x @ bundle['explorer'].coefs_[0] + bundle['explorer'].intercepts_[0])
+
+
+def train(articles, pairs, max_features=512):
+    vectorizer = TfidfVectorizer(lowercase=True, strip_accents='unicode', max_features=max_features,
+                                 token_pattern=r'(?u)\b\w\w+\b')
+    x = vectorizer.fit_transform([a['texto'] for a in articles]).toarray()
+    # Autoencoder aprende a reconstruir vetores TF-IDF a partir da camada de 50 neurônios.
+    explorer = MLPRegressor(hidden_layer_sizes=(50,), activation='relu', max_iter=400,
+                            random_state=SEED, early_stopping=False)
+    explorer.fit(x, x)
+    bundle = {'version': 1, 'vectorizer': vectorizer, 'explorer': explorer, 'verifier': None}
+    if pairs:
+        by_id = {a['id']: i for i, a in enumerate(articles)}
+        embeddings = encode(bundle, articles)
+        features, labels = [], []
+        seen = set()
+        for pair in pairs:
+            left, right, label = pair.get('a'), pair.get('b'), pair.get('relacionadas')
+            if left not in by_id or right not in by_id or left == right or type(label) is not bool:
+                raise ValueError('Pares devem ter IDs distintos existentes e relacionadas booleano.')
+            key = tuple(sorted((left, right)))
+            if key in seen:
+                raise ValueError('Par repetido: ' + ', '.join(key))
+            seen.add(key)
+            features.append(pair_features(embeddings[by_id[left]], embeddings[by_id[right]]))
+            labels.append(int(label))
+        if set(labels) != {0, 1}:
+            raise ValueError('A verificadora precisa de exemplos relacionados e não relacionados.')
+        verifier = MLPClassifier(hidden_layer_sizes=(50,), activation='relu', max_iter=500,
+                                 random_state=SEED)
+        verifier.fit(np.asarray(features), labels)
+        bundle['verifier'] = verifier
+    return bundle
+
+
+def suggest(bundle, articles, top_k=3):
+    embeddings = encode(bundle, articles)
+    similarity = cosine_similarity(embeddings)
+    records = []
+    for i, article in enumerate(articles):
+        candidates = sorted((j for j in range(len(articles)) if j != i),
+                            key=lambda j: (-similarity[i, j], articles[j]['id']))[:top_k]
+        for j in candidates:
+            verifier = bundle['verifier']
+            score = None if verifier is None else float(verifier.predict_proba(
+                pair_features(embeddings[i], embeddings[j]).reshape(1, -1))[0, 1])
+            records.append({'origem': article['id'], 'candidata': articles[j]['id'],
+                            'semelhanca_exploradora': round(float(similarity[i, j]), 4),
+                            'pontuacao_verificadora': None if score is None else round(score, 4),
+                            'situacao': 'revisão humana necessária'})
+    return records
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Protótipo local de redes neurais do PRISMA')
+    sub = parser.add_subparsers(dest='command', required=True)
+    t = sub.add_parser('treinar')
+    t.add_argument('--noticias', required=True)
+    t.add_argument('--pares', help='JSON com exemplos revisados; opcional')
+    t.add_argument('--modelo', required=True)
+    s = sub.add_parser('sugerir')
+    s.add_argument('--noticias', required=True)
+    s.add_argument('--modelo', required=True)
+    s.add_argument('--saida', required=True)
+    s.add_argument('--limite', type=int, default=3)
+    args = parser.parse_args()
+    try:
+        articles = load_articles(args.noticias)
+        if args.command == 'treinar':
+            pairs = json.loads(Path(args.pares).read_text(encoding='utf-8')) if args.pares else []
+            if not isinstance(pairs, list):
+                raise ValueError('Pares devem ser uma lista JSON.')
+            model = train(articles, pairs)
+            joblib.dump(model, args.modelo)
+            print('Modelo salvo. Verificadora: ' + ('treinada' if model['verifier'] else 'não treinada'))
+        else:
+            if args.limite < 1:
+                raise ValueError('O limite deve ser positivo.')
+            # joblib usa pickle: nunca carregar modelos vindos de fontes não confiáveis.
+            model = joblib.load(args.modelo)
+            result = suggest(model, articles, args.limite)
+            Path(args.saida).write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+            print(f'{len(result)} sugestões salvas em {args.saida}.')
+    except (ValueError, OSError, json.JSONDecodeError) as exc:
+        print(f'Erro: {exc}', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
