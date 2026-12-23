@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'neural'))
-from prisma_neural import load_articles, suggest, train, pair_features, raw_word_overlap, compact_pair_features, encode
+from prisma_neural import load_articles, suggest, train, pair_features, raw_word_overlap, compact_pair_features, encode, verification_priority
 import numpy as np
 
 
@@ -21,12 +21,14 @@ class NeuralTests(unittest.TestCase):
         model = train(self.articles, self.pairs)
         self.assertEqual(model['explorer'].hidden_layer_sizes, (50,))
         self.assertEqual(model['verifier'].hidden_layer_sizes, (50,))
-        self.assertEqual(model['version'], 8)
+        self.assertEqual(model['version'], 9)
         self.assertIn('char_vectorizer', model)
         self.assertEqual(model['verifier'].n_features_in_, 10)
         result = suggest(model, self.articles, 1)
         self.assertEqual(len(result), 4)
         self.assertTrue(all(0 <= row['pontuacao_verificadora'] <= 1 for row in result))
+        self.assertTrue(all(row['prioridade_verificadora'] == verification_priority(row['pontuacao_verificadora'])
+                            for row in result))
         no_verifier = train(self.articles, [])
         self.assertIsNone(suggest(no_verifier, self.articles, 1)[0]['pontuacao_verificadora'])
 
@@ -100,6 +102,22 @@ class VocabularyTests(unittest.TestCase):
         z = np.zeros(2)
         empty = compact_pair_features(z, z, z, z, 'de um', 'de um', 0)
         np.testing.assert_array_equal(empty, np.zeros(10))
+
+    def test_same_year_is_not_content_match_in_v9(self):
+        z = np.zeros(2)
+        f8 = compact_pair_features(z, z, z, z, 'hospital 2020', 'enchente 2020', 0, version=8)
+        f9 = compact_pair_features(z, z, z, z, 'hospital 2020', 'enchente 2020', 0, version=9)
+        self.assertEqual(f8[3], 1.0)
+        self.assertEqual(f9[3], 0.0)
+        self.assertEqual(f9[4], 0.0)
+        np.testing.assert_array_equal(f9, compact_pair_features(z, z, z, z, 'enchente 2020', 'hospital 2020', 0, version=9))
+
+    def test_verification_priority_is_conservative(self):
+        self.assertIsNone(verification_priority(None))
+        self.assertEqual(verification_priority(.49), 'sugestão fraca')
+        self.assertEqual(verification_priority(.50), 'inconclusiva')
+        self.assertEqual(verification_priority(.6999), 'inconclusiva')
+        self.assertEqual(verification_priority(.70), 'sugestão forte')
 
     def test_empty_vocabulary_has_zero_embedding(self):
         articles = load_articles(ROOT / 'neural/exemplo_noticias.json')
