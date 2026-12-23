@@ -1,0 +1,30 @@
+name: Avaliação das redes
+
+on:
+  push:
+    paths:
+      - '.github/workflows/avaliar-redes.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  avaliar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r neural/requirements.txt
+      - name: Testes automatizados
+        run: python -m unittest discover -s tests -v
+      - name: Avaliar notícias reais
+        run: python neural/avaliar_real.py | tee avaliacao.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: avaliacao-redes
+          path: avaliacao.json
+          if-no-files-found: error
