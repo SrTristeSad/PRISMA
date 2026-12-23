@@ -42,3 +42,10 @@ class NeuralTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class VocabularyTests(unittest.TestCase):
+    def test_unknown_vocabulary_is_not_scored(self):
+        articles = load_articles(ROOT / 'neural/exemplo_noticias.json')
+        model = train(articles, [])
+        result = suggest(model, [{'id':'a','texto':'xilofone quasar'}, {'id':'b','texto':'lagartixa plutonio'}], 1)
+        self.assertTrue(all(row['candidata'] is None and row['semelhanca_exploradora'] is None for row in result))
