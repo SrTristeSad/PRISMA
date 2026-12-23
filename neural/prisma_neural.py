@@ -125,7 +125,7 @@ def train(articles, pairs, max_features=512):
                                       lowercase=True, max_features=2048, dtype=np.float32)
     char_x = char_vectorizer.fit_transform([a['texto'] for a in articles])
     char_sim = cosine_similarity(char_x)
-    bundle = {'version': 9, 'vectorizer': vectorizer, 'char_vectorizer': char_vectorizer,
+    bundle = {'version': 10, 'vectorizer': vectorizer, 'char_vectorizer': char_vectorizer,
               'explorer': explorer, 'verifier': None}
     if pairs:
         by_id = {a['id']: i for i, a in enumerate(articles)}
@@ -148,7 +148,7 @@ def train(articles, pairs, max_features=512):
             raise ValueError('A verificadora precisa de exemplos relacionados e não relacionados.')
         verifier = MLPClassifier(hidden_layer_sizes=(50,), activation='relu', max_iter=1000,
                                  alpha=0.01, random_state=SEED)
-        # Equilibrar as classes impede que muitos pares negativos dominem o treino.
+        # Reduzir a predominância dos positivos repetidos sem descartar negativos.
         positive = np.flatnonzero(np.asarray(labels) == 1)
         negative = np.flatnonzero(np.asarray(labels) == 0)
         # Dar peso adicional a negativos difíceis: textos semelhantes, mas com
@@ -158,7 +158,9 @@ def train(articles, pairs, max_features=512):
         hard = negative[np.argsort(-hardness, kind='stable')[:max(1, len(negative) // 4)]]
         negative = np.concatenate((negative, hard, hard))
         size = max(len(positive), len(negative))
-        chosen = np.concatenate((np.resize(positive, size), np.resize(negative, size)))
+        # Priorizar precisão em 0,50: depois do reforço, cerca de 4 negativos
+        # para cada positivo repetido. Nenhum par original é descartado.
+        chosen = np.concatenate((np.resize(positive, max(len(positive), size // 4)), np.resize(negative, size)))
         verifier.fit(np.asarray(features)[chosen], np.asarray(labels)[chosen])
         bundle['verifier'] = verifier
     return bundle
@@ -218,6 +220,14 @@ def suggest(bundle, articles, top_k=3):
                     containment = np.array([[len(a & b) / min(len(a), len(b))
                                              if a and b else 0.0 for b in tokens] for a in tokens])
                     ranking = 0.85 * ranking + 0.15 * containment
+                    if bundle.get('version', 1) >= 10:
+                        # Quando o vocabulário aprendido é escasso, usar evidência
+                        # textual direta, sem atribuir peso indevido ao vetor neural.
+                        limited = np.minimum.outer(word_counts, word_counts) <= 1
+                        direct = (0.05 * similarity + 0.10 * lexical_similarity +
+                                  0.20 * char_similarity + 0.30 * raw_similarity +
+                                  0.35 * raw_char_similarity)
+                        ranking = np.where(limited, 0.85 * direct + 0.15 * containment, ranking)
         if bundle.get('version', 1) >= 6:
             years = [set(re.findall(r'\b(?:19|20)\d{2}\b', a['texto'])) for a in articles]
             for i, year_i in enumerate(years):
