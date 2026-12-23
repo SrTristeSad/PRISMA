@@ -1,0 +1,74 @@
+name: Triagem neural do acervo V13
+
+on:
+  push:
+    paths:
+      - '.github/workflows/triagem-acervo.yml'
+  workflow_dispatch:
+    inputs:
+      enriquecer:
+        description: Buscar titulos das fontes pendentes do G1 antes da triagem
+        type: boolean
+        default: true
+      requisicoes:
+        description: Limite de requisicoes HTTP (1-60)
+        default: '30'
+      publicar:
+        description: Salvar fila e relatorio no repositorio, sem aprovar fontes
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prisma-coleta-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  triagem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      REQUISICOES: ${{ inputs.requisicoes || '30' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r neural/requirements.txt -c neural/constraints-ci.txt -r scripts/requirements-coleta.txt
+      - name: Testar acervo, coletor e integracao neural
+        run: |
+          python scripts/acervo.py validar
+          python -m unittest discover -s tests -v
+      - name: Completar metadados das fontes pendentes do G1
+        if: ${{ inputs.enriquecer == true || github.event_name == 'push' }}
+        run: python scripts/coletor.py --modo enriquecer --veiculo g1.globo.com --incluir-sem-data --requisicoes "$REQUISICOES" --limite 50
+      - name: Treinar V13 na base fixa e sugerir relacoes
+        run: |
+          fila=data/coleta_pendente.json
+          if [ -f coleta/pendentes.json ]; then fila=coleta/pendentes.json; fi
+          python scripts/triagem.py --fila "$fila"
+      - name: Persistir somente fila e relatorio experimental
+        if: ${{ inputs.publicar == true }}
+        run: |
+          if [ -f coleta/pendentes.json ]; then cp coleta/pendentes.json data/coleta_pendente.json; fi
+          cp triagem/triagem.json data/triagem.json
+          cp triagem/triagem.js data/triagem.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/coleta_pendente.json data/triagem.json data/triagem.js
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "PRISMA: atualizar triagem experimental"
+          git push
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: triagem-prisma
+          path: |
+            coleta/
+            triagem/
+          if-no-files-found: warn
