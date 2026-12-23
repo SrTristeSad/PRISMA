@@ -1,0 +1,142 @@
+[
+  {
+    "id": "ouro-solo-paris-2024-1",
+    "evento": "ouro-solo-paris-2024",
+    "divisao": "teste",
+    "texto": "Rebeca Andrade venceu a final do solo na ginástica artística de Paris em 2024, deixando Simone Biles com a prata.",
+    "fonte": "https://ge.globo.com/olimpiadas/noticia/2024/08/05/rebeca-andrade-e-ouro-no-solo-e-sobe-ao-podio-pela-3a-vez-em-paris.ghtml"
+  },
+  {
+    "id": "ouro-solo-paris-2024-2",
+    "evento": "ouro-solo-paris-2024",
+    "divisao": "teste",
+    "texto": "A ginasta brasileira alcançou seis pódios olímpicos ao conquistar o título do solo em 5 de agosto nos Jogos de Paris.",
+    "fonte": "https://ge.globo.com/olimpiadas/noticia/2024/08/05/rebeca-andrade-se-isola-como-maior-medalhista-da-historia-do-brasil-em-olimpiadas.ghtml"
+  },
+  {
+    "id": "ouro-judo-paris-2024-1",
+    "evento": "ouro-judo-paris-2024",
+    "divisao": "teste",
+    "texto": "Beatriz Souza superou Raz Hershko na decisão dos pesos pesados do judô em Paris, garantindo o primeiro ouro brasileiro em 2024.",
+    "fonte": "https://ge.globo.com/olimpiadas/noticia/2024/08/02/beatriz-souza-vence-israelense-e-conquista-medalha-de-ouro-no-judo.ghtml"
+  },
+  {
+    "id": "ouro-judo-paris-2024-2",
+    "evento": "ouro-judo-paris-2024",
+    "divisao": "teste",
+    "texto": "Em sua primeira participação olímpica, a judoca Bia Souza terminou em primeiro lugar na categoria acima de 78 quilos.",
+    "fonte": "https://ge.globo.com/olimpiadas/noticia/2024/08/02/bia-souza-e-primeira-mulher-estreante-campea-olimpica-em-provas-individuais.ghtml"
+  },
+  {
+    "id": "libertadores-flamengo-2022-1",
+    "evento": "libertadores-flamengo-2022",
+    "divisao": "teste",
+    "texto": "O Flamengo derrotou o Athletico Paranaense por um gol na decisão da Libertadores de 2022, disputada em Guayaquil.",
+    "fonte": "https://ge.globo.com/futebol/libertadores/jogo/29-10-2022/flamengo-athletico-pr.ghtml"
+  },
+  {
+    "id": "libertadores-flamengo-2022-2",
+    "evento": "libertadores-flamengo-2022",
+    "divisao": "teste",
+    "texto": "Gabigol marcou na final continental diante do Athletico e deu ao rubro-negro carioca seu terceiro título da Libertadores.",
+    "fonte": "https://ge.globo.com/futebol/libertadores/jogo/29-10-2022/flamengo-athletico-pr.ghtml"
+  },
+  {
+    "id": "libertadores-fluminense-2023-1",
+    "evento": "libertadores-fluminense-2023",
+    "divisao": "teste",
+    "texto": "Fluminense conquistou sua primeira Libertadores em 2023 após superar o Boca Juniors por 2 a 1 no Maracanã.",
+    "fonte": "https://ge.globo.com/google/amp/futebol/times/fluminense/noticia/2023/11/04/com-titulo-do-fluminense-veja-lista-de-campeoes-da-libertadores.ghtml"
+  },
+  {
+    "id": "libertadores-fluminense-2023-2",
+    "evento": "libertadores-fluminense-2023",
+    "divisao": "teste",
+    "texto": "A final continental de novembro reuniu o tricolor carioca e o clube argentino; a vitória assegurou ao Fluminense uma taça inédita.",
+    "fonte": "https://ge.globo.com/google/amp/futebol/times/fluminense/noticia/2023/11/04/com-titulo-do-fluminense-veja-lista-de-campeoes-da-libertadores.ghtml"
+  },
+  {
+    "id": "oscar-filme-internacional-2025-1",
+    "evento": "oscar-filme-internacional-2025",
+    "divisao": "teste",
+    "texto": "Ainda Estou Aqui recebeu o Oscar de filme internacional em 2025, uma conquista inédita para o cinema brasileiro.",
+    "fonte": "https://gshow.globo.com/globoplay/noticia/oscarr-2025-ainda-estou-aqui-vence-premio-de-melhor-filme-internacional.ghtml"
+  },
+  {
+    "id": "oscar-filme-internacional-2025-2",
+    "evento": "oscar-filme-internacional-2025",
+    "divisao": "teste",
+    "texto": "Na cerimônia de Los Angeles, Walter Salles comemorou a vitória da produção brasileira na categoria internacional da Academia.",
+    "fonte": "https://gshow.globo.com/cultura-pop/filmes/oscar/2025/noticia/oscarr-2025-veja-a-lista-completa-de-vencedores.ghtml"
+  },
+  {
+    "id": "globo-de-ouro-atriz-2025-1",
+    "evento": "globo-de-ouro-atriz-2025",
+    "divisao": "teste",
+    "texto": "Fernanda Torres conquistou o Globo de Ouro de atuação feminina em drama por seu trabalho em Ainda Estou Aqui.",
+    "fonte": "https://gshow.globo.com/comportamento/moda/noticia/globo-de-ouro-2025-fernanda-torres-e-eleita-a-mais-bem-vestida-da-premiacao.ghtml"
+  },
+  {
+    "id": "globo-de-ouro-atriz-2025-2",
+    "evento": "globo-de-ouro-atriz-2025",
+    "divisao": "teste",
+    "texto": "A protagonista brasileira de Ainda Estou Aqui recebeu o prêmio de melhor atriz de drama na cerimônia do Globo de Ouro de 2025.",
+    "fonte": "https://gshow.globo.com/comportamento/moda/noticia/globo-de-ouro-2025-fernanda-torres-e-eleita-a-mais-bem-vestida-da-premiacao.ghtml"
+  },
+  {
+    "id": "apagao-nacional-2009-1",
+    "evento": "apagao-nacional-2009",
+    "divisao": "teste",
+    "texto": "Em novembro de 2009, linhas de transmissão da energia de Itaipu foram desligadas e diversos estados ficaram sem eletricidade.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/apagao/noticia/apagao.ghtml"
+  },
+  {
+    "id": "apagao-nacional-2009-2",
+    "evento": "apagao-nacional-2009",
+    "divisao": "teste",
+    "texto": "O blecaute de 10 de novembro causou transtornos no transporte e no abastecimento de cidades como Rio de Janeiro e São Paulo.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/apagao/noticia/apagao.ghtml"
+  },
+  {
+    "id": "microcefalia-zika-2015-1",
+    "evento": "microcefalia-zika-2015",
+    "divisao": "teste",
+    "texto": "Em 2015, o aumento de casos de microcefalia em recém-nascidos do Nordeste levou pesquisadores a investigar a relação com o vírus zika.",
+    "fonte": "https://memoriaglobo.globo.com/google/amp/jornalismo/jornalismo-e-telejornais/jornal-hoje/coberturas/noticia/microcefalia.ghtml"
+  },
+  {
+    "id": "microcefalia-zika-2015-2",
+    "evento": "microcefalia-zika-2015",
+    "divisao": "teste",
+    "texto": "Casos de bebês com alterações congênitas em Pernambuco motivaram investigações sobre a associação entre infecção por zika e microcefalia.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/globo-comunidade/noticia/pernambuco.ghtml"
+  },
+  {
+    "id": "missao-espacial-pontes-2006-1",
+    "evento": "missao-espacial-pontes-2006",
+    "divisao": "teste",
+    "texto": "Marcos Pontes partiu do Cazaquistão em 2006 a bordo de uma Soyuz rumo à Estação Espacial Internacional.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/fantastico/reportagens/noticia/astronauta-brasileiro-vai-ao-espaco.ghtml"
+  },
+  {
+    "id": "missao-espacial-pontes-2006-2",
+    "evento": "missao-espacial-pontes-2006",
+    "divisao": "teste",
+    "texto": "O primeiro astronauta brasileiro viajou ao espaço com tripulantes de outros países após um longo período de preparação.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/fantastico/reportagens/noticia/astronauta-brasileiro-vai-ao-espaco.ghtml"
+  },
+  {
+    "id": "plano-real-1994-1",
+    "evento": "plano-real-1994",
+    "divisao": "teste",
+    "texto": "Em 1994, a introdução da URV integrou o programa econômico destinado a estabilizar os preços e reduzir a inflação brasileira.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/plano-real/noticia/plano-real.ghtml"
+  },
+  {
+    "id": "plano-real-1994-2",
+    "evento": "plano-real-1994",
+    "divisao": "teste",
+    "texto": "Na preparação do Plano Real os telejornais explicavam conversões de valores, salários e contratos, além de acompanhar abusos de preços no comércio.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/plano-real/noticia/plano-real.ghtml"
+  }
+]
