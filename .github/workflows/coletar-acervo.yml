@@ -1,9 +1,6 @@
 name: Coletar acervo PRISMA
 
 on:
-  push:
-    paths:
-      - '.github/workflows/coletar-acervo.yml'
   workflow_dispatch:
     inputs:
       modo:
