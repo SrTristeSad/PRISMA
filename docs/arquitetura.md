@@ -1,7 +1,7 @@
 # Arquitetura inicial
 
 ## Fase 0: portal estático
-O navegador carrega `index.html`, `assets/app.js` e `data/noticias.js` sem instalações. Os registros atuais são **fictícios**; servem apenas para demonstrar interface e filtros. Arquivos podem ser servidos pelo GitHub Pages. Não há captura automática nem rede neural nesta fase.
+O navegador carrega `index.html`, `assets/app.js` e a exportação gerada `data/acervo.js` sem instalações. O banco documental `data/acervo.json` possui eventos, fontes e resumos autorais separados. O núcleo V13 existe à parte e não é executado pelo navegador. Não há captura automática nesta fase.
 
 ## Fase 1: coleta documentada
 Um pipeline externo transforma URLs e metadados em registros JSON com data de captura, fonte e trilha de auditoria. Respeitar robots.txt, termos de uso, limites de acesso e direito autoral. Armazenar links e trechos mínimos licenciados em vez de reproduzir artigos integralmente.
