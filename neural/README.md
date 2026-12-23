@@ -173,3 +173,32 @@ autorais não permitem inferir desempenho em acervos completos.
 ```sh
 python neural/avaliar_real.py --treino-ampliado neural/amostra_treino_ampliado.json --teste-externo neural/amostra_independente_v12.json
 ```
+
+## Versão 13: treinamento com exemplos semelhantes e negativos difíceis
+
+São 142 resumos autorais baseados em fontes do grupo Globo, 71 acontecimentos
+e 14 setores catalogados na ampliação. Foram acrescentados 30 textos sobre
+15 acontecimentos, mantendo os três conjuntos de avaliação intactos. Alguns
+pares são paráfrases da mesma página, não reportagens independentes.
+
+A exploradora continua com 50 neurônios ocultos. Durante o treinamento, o
+alvo de reconstrução combina a representação de cada texto com parte da
+representação média das outras descrições do mesmo fato. As partições
+separam acontecimentos inteiros, inclusive nesses alvos supervisionados.
+O ranking acrescenta cobertura de prefixos e termos capitalizados.
+
+A verificadora mantém 50 neurônios e usa 19 indicadores simétricos.
+Os novos sinais medem cobertura e contagem suavizada de âncoras lexicais,
+nomes compartilhados e coincidência de ano juntamente com conteúdo.
+O ajuste usa pesos explícitos por exemplo, dando atenção extra a negativos
+difíceis, sem descartar exemplos nem alterar o limiar fixo de 0,50.
+As redes auxiliares existem apenas durante o treinamento.
+
+O GitHub Actions executa somente quando solicitado. Compara v12 e v13,
+incluindo resultados em dados ampliados e nas três avaliações reservadas.
+Revocação é medida sobre todos os positivos, inclusive abstidos. A taxa
+de falsos positivos usa todos os negativos possíveis como denominador.
+A pontuação representa sugestão de identidade de acontecimento, não
+veracidade, intenção editorial ou comprovação de manipulação.
+Os três conjuntos já foram usados em avaliações anteriores, logo
+não constituem uma validação externa inédita da v13.
