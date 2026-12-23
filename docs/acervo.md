@@ -113,3 +113,26 @@ está limitada a 500 textos nesta etapa porque o núcleo V13 usa matrizes NxN;
 para escalar será necessário um índice de recuperação de candidatos. Nenhum
 registro pendente é incorporado ao conjunto de treino ou à linha do tempo
 por pontuação neural; a revisão humana existente continua exigida.
+
+### Filtro contextual sobre V13
+
+O núcleo e os 142 textos de treinamento não mudam. O coletor revisita fontes
+sem contexto, extrai palavras independentes e ordenadas de descrições públicas
+e palavras-chave, locais explicitamente declarados em contentLocation e editoria
+quando disponíveis. Não persiste o texto da descrição nem o corpo da notícia.
+Nomes compostos são heurísticas textuais, não reconhecimento de entidades
+validado; setor e local não confirmam identidade de acontecimento. O ano de
+publicação não é o ano do fato.
+
+A entrada das redes permanece o título original, para isolar o efeito do filtro.
+A camada contextual usa termos do título e dos metadados adicionais, bem como
+os resumos de referência. Exige ao menos duas âncoras compartilhadas (uma
+distintiva em relação à coleção) e retém pares com anos explícitos diferentes.
+Essa regra é conservadora e pode reter relações verdadeiras. Os escores originais
+são preservados e até três sugestões retidas de maior escore ficam auditáveis
+por candidato. Não há exclusão ou aprovação automática.
+
+`scripts/avaliar_contexto.py` compara o escore V13 >= 0,50 com e sem o filtro
+nas três amostras reservadas já utilizadas em desenvolvimento. A revocação
+inclui abstenções. Não confundir o número de retenções na fila não anotada
+com falsos positivos medidos. O artefato inclui `avaliacao_contexto.json`.
