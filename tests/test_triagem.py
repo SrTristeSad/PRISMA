@@ -33,13 +33,27 @@ class TriagemTests(unittest.TestCase):
                      "pontuacao_busca":.8,"pontuacao_verificadora":score,
                      "prioridade_verificadora":"sugestão forte","aviso":None}
                     for r,score in [(a,.8),(b,.9),(c,.75)]]
-        report=analyze(self.db,[q],None,142,scorer=scorer)
+        report=analyze(self.db,[q],None,142,scorer=scorer,contextual=False)
         self.assertEqual(report["comparadas"],1)
         row=report["registros"][0]
         self.assertEqual(row["situacao"],"sugestao-forte-revisar")
         self.assertEqual(len(row["sugestoes"]),2)
         self.assertEqual(row["sugestoes"][0]["pontuacao_verificadora"],.9)
         self.assertEqual(q["situacao"],"revisao-pendente")
+
+    def test_context_can_hold_high_neural_score(self):
+        from contexto import context, assess, document_frequency
+        a=context("Temperatura máxima em Campos do Jordão")
+        b=context("Fila de transplantes do InCor")
+        evidence=assess(a,b,document_frequency([a,b]),2)
+        self.assertFalse(evidence["compativel"])
+        a=context("Enchentes em Recife causam alagamentos")
+        b=context("Alagamentos e enchentes atingem Recife")
+        evidence=assess(a,b,document_frequency([a,b]),2)
+        self.assertTrue(evidence["compativel"])
+        a=context("Enchentes de Recife em 2010")
+        b=context("Enchentes de Recife em 2024")
+        self.assertFalse(assess(a,b,document_frequency([a,b]),2)["compativel"])
 
     def test_reject_duplicate_or_invalid_identity(self):
         q=item("saude/noticia/2025/01/01/teste.ghtml","Título adequado para teste")
