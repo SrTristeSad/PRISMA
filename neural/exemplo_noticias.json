@@ -1,0 +1,6 @@
+[
+  {"id":"demo-1", "texto":"Hospital municipal relata falta de leitos e espera por atendimento", "ficticio":true},
+  {"id":"demo-2", "texto":"Prefeitura discute espera por leitos no hospital municipal", "ficticio":true},
+  {"id":"demo-3", "texto":"Safra de arroz cresce e preços de alimentos caem", "ficticio":true},
+  {"id":"demo-4", "texto":"Produção de arroz aumenta e altera preço dos alimentos", "ficticio":true}
+]
