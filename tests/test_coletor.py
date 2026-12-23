@@ -74,6 +74,9 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(len(db["fontes"]),1)
         self.assertEqual(q[0]["situacao"],"aprovada")
 
+    def test_unicode_sitemap_url(self):
+        self.assertEqual(public_url("https://g1.globo.com/sitemap/Apuração/g1/sitemap.xml"),"https://g1.globo.com/sitemap/Apura%C3%A7%C3%A3o/g1/sitemap.xml")
+
     def test_disallowed_host(self):
         for url in ["http://g1.globo.com/robots.txt","https://g1.globo.com.evil.invalid/a","https://g1.globo.com@evil.invalid/a"]:
             with self.assertRaises(ValueError):
