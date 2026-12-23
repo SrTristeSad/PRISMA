@@ -124,5 +124,75 @@
     "divisao": "teste",
     "texto": "Fogo no Ninho do Urubu, centro de treinamento do Flamengo no Rio, causa mortes de atletas da base em 2019.",
     "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-hoje/coberturas/noticia/incendio-no-ninho-do-urubu.ghtml"
+  },
+  {
+    "id": "gol-1",
+    "evento": "gol-2006",
+    "divisao": "treino",
+    "texto": "Em 2006 o voo 1907 da Gol caiu após colisão com um avião executivo em Mato Grosso.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/acidente-aereo-gol/noticia/acidente-aereo-gol.ghtml"
+  },
+  {
+    "id": "gol-2",
+    "evento": "gol-2006",
+    "divisao": "treino",
+    "texto": "Acidente do avião da Gol em 2006 envolveu voo 1907 e um jato Legacy e deixou 154 mortos.",
+    "fonte": "https://memoriaglobo.globo.com/produtos-digitais/g1/noticia/coberturas.ghtml"
+  },
+  {
+    "id": "ele18-1",
+    "evento": "eleicao-2018",
+    "divisao": "treino",
+    "texto": "A eleição presidencial brasileira de 2018 teve entrevistas com candidatos e debates na televisão.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/noticia/eleicoes-presidenciais-2018.ghtml"
+  },
+  {
+    "id": "ele18-2",
+    "evento": "eleicao-2018",
+    "divisao": "treino",
+    "texto": "Antes das eleições de 2018, a Globo convidou telespectadores a enviar vídeos sobre o futuro do Brasil.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-hoje/quadros-e-colunas/noticia/o-brasil-que-eu-quero.ghtml"
+  },
+  {
+    "id": "kiss-1",
+    "evento": "kiss-2013",
+    "divisao": "teste",
+    "texto": "Incêndio na boate Kiss em Santa Maria no Rio Grande do Sul deixa vítimas durante festa em janeiro de 2013.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/incendio-da-boate-kiss/noticia/incendio-da-boate-kiss.ghtml"
+  },
+  {
+    "id": "kiss-2",
+    "evento": "kiss-2013",
+    "divisao": "teste",
+    "texto": "Boate Kiss pega fogo em Santa Maria em 2013, deixando mortos e feridos que são socorridos em hospitais.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-nacional/reportagens-e-entrevistas/noticia/incendio-na-boate-em-santa-maria.ghtml"
+  },
+  {
+    "id": "tam-1",
+    "evento": "tam-2007",
+    "divisao": "teste",
+    "texto": "Em 2007 avião da TAM sofre acidente no aeroporto de Congonhas em São Paulo e atinge prédio da empresa.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/sptv/coberturas/noticia/acidente-da-tam.ghtml"
+  },
+  {
+    "id": "tam-2",
+    "evento": "tam-2007",
+    "divisao": "teste",
+    "texto": "Em julho de 2007 aeronave da TAM explode depois de pouso no aeroporto de Congonhas em São Paulo.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-hoje/coberturas/noticia/acidente-do-aviao-da-tam.ghtml"
+  },
+  {
+    "id": "ele22-1",
+    "evento": "eleicao-2022",
+    "divisao": "teste",
+    "texto": "A eleição presidencial brasileira de 2022 teve disputa entre Lula e Jair Bolsonaro e cobertura de apuração no segundo turno.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/noticia/eleicoes-presidenciais-2022.ghtml"
+  },
+  {
+    "id": "ele22-2",
+    "evento": "eleicao-2022",
+    "divisao": "teste",
+    "texto": "Em 2022 Lula e Bolsonaro participaram de debate eleitoral na Globo, que acompanhou votação e apuração presidencial.",
+    "fonte": "https://memoriaglobo.globo.com/produtos-digitais/g1/noticia/projetos-especiais.ghtml"
   }
 ]
