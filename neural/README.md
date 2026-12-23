@@ -28,3 +28,7 @@ GitHub guarda o código; GitHub Pages publica páginas estáticas, não executa 
 Na página do repositório, abra **Actions → Análise neural manual → Run workflow**. Selecione a branch e os caminhos dos arquivos JSON existentes no repositório; os valores padrão usam somente exemplos fictícios. Deixe o caminho de pares vazio para executar sem verificadora treinada. Ao concluir, abra a execução e baixe o artefato **sugestoes-prisma**, que contém `sugestoes.json`. O processo termina automaticamente e não fica rodando continuamente.
 
 Cada execução treina novos modelos com os dados indicados e gera sugestões. Ela não atualiza o site e não salva o modelo para a próxima execução; baixar o resultado ou integrá-lo após revisão é um passo separado. As execuções estão sujeitas à disponibilidade, aos limites da conta e à retenção dos artefatos do GitHub Actions.
+
+## Avaliação com fontes reais
+
+`python neural/avaliar_real.py` treina com quatro resumos autorais baseados em páginas do Memória Globo e testa com outros quatro, de acontecimentos distintos. Os links e rótulos estão em `amostra_real.json`; são resumos, não transcrições de reportagens, e não compõem amostra representativa. O relatório inclui comparação TF-IDF e indicadores exploratórios da verificadora; pares invertidos são contados duas vezes. O workflow **Avaliação das redes** executa os testes sob demanda e fornece `avaliacao.json`. Textos sem palavras reconhecidas não recebem pontuação. Resultados não estão validados para produção e não mostram intenção ou manipulação.
