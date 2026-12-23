@@ -1,4 +1,5 @@
 """Validação por acontecimentos usando exclusivamente a partição de treino."""
+import argparse
 import json
 from itertools import combinations
 from pathlib import Path
@@ -7,12 +8,15 @@ from prisma_neural import train, suggest
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--particoes', type=int, choices=(3, 4), default=3)
+    args = parser.parse_args()
     data = json.loads((Path(__file__).parent / 'amostra_real.json').read_text(encoding='utf-8'))
     data = [a for a in data if a['divisao'] == 'treino']
     counts = {'textos': 0, 'acertos_top1': 0, 'abstencoes': 0, 'pares_positivos': 0,
               'verdadeiros_positivos': 0, 'pares_negativos': 0, 'falsos_positivos': 0}
     groups = [a['evento'] for a in data]
-    for tr, va in GroupKFold(n_splits=3).split(data, groups=groups):
+    for tr, va in GroupKFold(n_splits=args.particoes).split(data, groups=groups):
         training, validation = [data[i] for i in tr], [data[i] for i in va]
         assert not {a['evento'] for a in training} & {a['evento'] for a in validation}
         pairs = [{'a': a['id'], 'b': b['id'], 'relacionadas': a['evento'] == b['evento']}
@@ -32,7 +36,7 @@ def main():
                 counts['verdadeiros_positivos'] += 1
             else:
                 counts['falsos_positivos'] += 1
-    counts['observacao'] = 'Tres particoes por acontecimento, somente no treino; pontuacao experimental 0,5.'
+    counts['observacao'] = f'{args.particoes} partições por acontecimento, somente no treino; pontuação experimental 0,5.'
     print(json.dumps(counts, ensure_ascii=False, indent=2))
 
 if __name__ == '__main__':
