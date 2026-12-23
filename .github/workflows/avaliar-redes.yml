@@ -1,6 +1,9 @@
 name: Avaliação das redes
 
 on:
+  push:
+    paths:
+      - '.github/workflows/avaliar-redes.yml'
   workflow_dispatch:
 
 permissions:
