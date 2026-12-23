@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 import joblib
@@ -30,7 +31,22 @@ def load_articles(path):
     return data
 
 
-def pair_features(a, b, text_a=None, text_b=None, raw_a=None, raw_b=None, char_similarity=None):
+def raw_tokens(text):
+    normalized = unicodedata.normalize('NFKD', text.casefold())
+    normalized = ''.join(c for c in normalized if not unicodedata.combining(c))
+    return {word for word in re.findall(r'\b\w{3,}\b', normalized) if word not in STOPWORDS_PT}
+
+
+def token_overlap(left, right):
+    union = left | right
+    return len(left & right) / len(union) if union else 0.0
+
+
+def raw_word_overlap(a, b):
+    return token_overlap(raw_tokens(a), raw_tokens(b))
+
+
+def pair_features(a, b, text_a=None, text_b=None, raw_a=None, raw_b=None, char_similarity=None, raw_overlap=None):
     features = np.concatenate((np.abs(a - b), a * b))
     if text_a is None or text_b is None:
         return features  # modelos versão 1
@@ -47,6 +63,8 @@ def pair_features(a, b, text_a=None, text_b=None, raw_a=None, raw_b=None, char_s
                                                float(both and years_a.isdisjoint(years_b))]))
     if char_similarity is not None:
         features = np.concatenate((features, [float(char_similarity)]))
+    if raw_overlap is not None:
+        features = np.concatenate((features, [float(raw_overlap)]))
     return features
 
 
@@ -64,12 +82,15 @@ def train(articles, pairs, max_features=512):
     # Autoencoder aprende a reconstruir vetores TF-IDF a partir da camada de 50 neurônios.
     explorer = MLPRegressor(hidden_layer_sizes=(50,), activation='relu', max_iter=400,
                             random_state=SEED, early_stopping=False)
-    explorer.fit(x, x)
+    # Reconstruir também entradas mascaradas reduz a dependência de palavras isoladas.
+    rng = np.random.default_rng(SEED)
+    corrupted = [x * (rng.random(x.shape) >= 0.15) for _ in range(3)]
+    explorer.fit(np.vstack([x, *corrupted]), np.tile(x, (4, 1)))
     char_vectorizer = TfidfVectorizer(analyzer='char', ngram_range=(3, 5), strip_accents='unicode',
                                       lowercase=True, max_features=2048, dtype=np.float32)
     char_x = char_vectorizer.fit_transform([a['texto'] for a in articles])
     char_sim = cosine_similarity(char_x)
-    bundle = {'version': 6, 'vectorizer': vectorizer, 'char_vectorizer': char_vectorizer,
+    bundle = {'version': 7, 'vectorizer': vectorizer, 'char_vectorizer': char_vectorizer,
               'explorer': explorer, 'verifier': None}
     if pairs:
         by_id = {a['id']: i for i, a in enumerate(articles)}
@@ -86,7 +107,8 @@ def train(articles, pairs, max_features=512):
             seen.add(key)
             i, j = by_id[left], by_id[right]
             features.append(pair_features(embeddings[i], embeddings[j], x[i], x[j],
-                                          articles[i]['texto'], articles[j]['texto'], char_sim[i, j]))
+                                          articles[i]['texto'], articles[j]['texto'], char_sim[i, j],
+                                          raw_word_overlap(articles[i]['texto'], articles[j]['texto'])))
             labels.append(int(label))
         if set(labels) != {0, 1}:
             raise ValueError('A verificadora precisa de exemplos relacionados e não relacionados.')
@@ -118,17 +140,27 @@ def suggest(bundle, articles, top_k=3):
     dense_vectors = vectors.toarray()
     similarity = cosine_similarity(embeddings)
     lexical_similarity = cosine_similarity(vectors)
-    # Combinação fixa, escolhida antes de medir o novo conjunto reservado.
+    # Combinação por versão; na v7 os ajustes foram medidos na validação de treino.
     ranking = 0.3 * similarity + 0.7 * lexical_similarity if bundle.get('version', 1) >= 3 else similarity
     if bundle.get('version', 1) >= 5:
         char_similarity = cosine_similarity(char_vectors)
         ranking = 0.2 * similarity + 0.5 * lexical_similarity + 0.3 * char_similarity
+        if bundle.get('version', 1) >= 7:
+            tokens = [raw_tokens(a['texto']) for a in articles]
+            raw_similarity = np.array([[token_overlap(a, b) for b in tokens] for a in tokens])
+            # Palavras novas compartilhadas permitem propor uma candidata, mas o
+            # modelo continua sinalizando o vocabulário limitado para revisão.
+            recognized_original = recognized.copy()
+            shared_context = np.array([[i != j and len(a & b) >= 2
+                                        for j, b in enumerate(tokens)] for i, a in enumerate(tokens)])
+            recognized |= (char_counts >= 4) & shared_context.any(axis=1)
+            ranking = 0.15 * similarity + 0.35 * lexical_similarity + 0.25 * char_similarity + 0.25 * raw_similarity
         if bundle.get('version', 1) >= 6:
             years = [set(re.findall(r'\b(?:19|20)\d{2}\b', a['texto'])) for a in articles]
             for i, year_i in enumerate(years):
                 for j, year_j in enumerate(years):
                     if year_i and year_j and year_i.isdisjoint(year_j):
-                        ranking[i, j] *= 0.8
+                        ranking[i, j] *= 0.5 if bundle.get('version', 1) >= 7 else 0.8
     records = []
     pending_features, pending_indices = [], []
     for i, article in enumerate(articles):
@@ -137,7 +169,9 @@ def suggest(bundle, articles, top_k=3):
                             'semelhanca_exploradora': None, 'pontuacao_verificadora': None,
                             'situacao': 'vocabulário insuficiente; revisão humana necessária'})
             continue
-        candidates = sorted((j for j in range(len(articles)) if j != i and recognized[j]),
+        candidates = sorted((j for j in range(len(articles)) if j != i and recognized[j] and
+                             (bundle.get('version', 1) < 7 or
+                              (recognized_original[i] and recognized_original[j]) or shared_context[i, j])),
                             key=lambda j: (-ranking[i, j], articles[j]['id']))[:top_k]
         if not candidates:
             records.append({'origem': article['id'], 'candidata': None,
@@ -145,7 +179,10 @@ def suggest(bundle, articles, top_k=3):
                             'situacao': 'sem candidata com vocabulário reconhecido'})
         for j in candidates:
             verifier = bundle['verifier']
-            if bundle.get('version', 1) >= 5:
+            if bundle.get('version', 1) >= 7:
+                features = pair_features(embeddings[i], embeddings[j], dense_vectors[i], dense_vectors[j],
+                                         articles[i]['texto'], articles[j]['texto'], char_similarity[i, j], raw_similarity[i, j])
+            elif bundle.get('version', 1) >= 5:
                 features = pair_features(embeddings[i], embeddings[j], dense_vectors[i], dense_vectors[j],
                                          articles[i]['texto'], articles[j]['texto'], char_similarity[i, j])
             elif bundle.get('version', 1) >= 3:
@@ -160,7 +197,11 @@ def suggest(bundle, articles, top_k=3):
                             'semelhanca_exploradora': round(float(similarity[i, j]), 4),
                             'pontuacao_busca': round(float(ranking[i, j]), 4),
                             'pontuacao_verificadora': None,
-                            'aviso': 'anos distintos; verificar o contexto' if has_year_conflict else None,
+                            'aviso': '; '.join(filter(None, [
+                                'anos distintos; verificar o contexto' if has_year_conflict else None,
+                                'vocabulário limitado; sugestão apoiada por palavras compartilhadas'
+                                if bundle.get('version', 1) >= 7 and not (recognized_original[i] and recognized_original[j]) else None
+                            ])) or None,
                             'situacao': 'revisão humana necessária'})
             if verifier is not None:
                 pending_features.append(features)
