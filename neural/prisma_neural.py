@@ -72,12 +72,23 @@ def train(articles, pairs, max_features=512):
 
 
 def suggest(bundle, articles, top_k=3):
+    vectors = bundle['vectorizer'].transform([a['texto'] for a in articles])
+    recognized = np.asarray(vectors.getnnz(axis=1)).ravel() > 0
     embeddings = encode(bundle, articles)
     similarity = cosine_similarity(embeddings)
     records = []
     for i, article in enumerate(articles):
-        candidates = sorted((j for j in range(len(articles)) if j != i),
+        if not recognized[i]:
+            records.append({'origem': article['id'], 'candidata': None,
+                            'semelhanca_exploradora': None, 'pontuacao_verificadora': None,
+                            'situacao': 'vocabulário desconhecido; revisão humana necessária'})
+            continue
+        candidates = sorted((j for j in range(len(articles)) if j != i and recognized[j]),
                             key=lambda j: (-similarity[i, j], articles[j]['id']))[:top_k]
+        if not candidates:
+            records.append({'origem': article['id'], 'candidata': None,
+                            'semelhanca_exploradora': None, 'pontuacao_verificadora': None,
+                            'situacao': 'sem candidata com vocabulário reconhecido'})
         for j in candidates:
             verifier = bundle['verifier']
             score = None if verifier is None else float(verifier.predict_proba(
