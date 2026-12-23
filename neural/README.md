@@ -58,3 +58,20 @@ Para comparar o comportamento em acontecimentos de treino separados, execute
 `python neural/validar_treino.py --particoes 3` e
 `python neural/validar_treino.py --particoes 4`. As duas configurações não são
 amostras independentes entre si; nenhuma delas utiliza os 16 textos de teste.
+
+## Versão 9
+
+A busca da exploradora incorpora a proporção de palavras comuns em relação ao
+texto menor (peso de 15%), preservando a representação neural e as demais
+medidas. A verificadora mantém 10 entradas: troca a coincidência de ano por
+sobreposição de palavras sem anos explícitos (o conflito de anos permanece).
+No treinamento, o quarto mais semelhante dos pares negativos revisados
+recebe duas repetições adicionais antes do balanceamento de classes.
+
+As avaliações preservam a referência 0,50 e também relatam 0,70 como limiar
+conservador, escolhido somente por validação interna do treino. A saída
+`prioridade_verificadora` sinaliza sugestão forte (>=0,70), inconclusiva
+(>=0,50 e <0,70) ou fraca (<0,50). Nenhuma faixa confirma fatos ou
+intenção; todas exigem revisão humana. A pontuação não é probabilidade
+calibrada. Aumentar o limiar pode deixar de priorizar pares realmente
+relacionados; por isso são publicados os dois resultados.
