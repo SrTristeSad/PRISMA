@@ -23,9 +23,9 @@ class NeuralTests(unittest.TestCase):
         model = train(self.articles, self.pairs)
         self.assertEqual(model['explorer'].hidden_layer_sizes, (50,))
         self.assertEqual(model['verifier'].hidden_layer_sizes, (50,))
-        self.assertEqual(model['version'], 11)
+        self.assertEqual(model['version'], 12)
         self.assertIn('char_vectorizer', model)
-        self.assertEqual(model['verifier'].n_features_in_, 10)
+        self.assertEqual(model['verifier'].n_features_in_, 14)
         result = suggest(model, self.articles, 1)
         self.assertEqual(len(result), 4)
         self.assertTrue(all(0 <= row['pontuacao_verificadora'] <= 1 for row in result))
@@ -105,6 +105,29 @@ class VocabularyTests(unittest.TestCase):
         empty = compact_pair_features(z, z, z, z, 'de um', 'de um', 0)
         np.testing.assert_array_equal(empty, np.zeros(10))
 
+    def test_v12_features_preserve_symmetry_and_coverage(self):
+        z = np.zeros(2)
+        a, b = 'Clube Flamengo conquista título', 'Time Flamengo campeão'
+        f = compact_pair_features(z, z, z, z, a, b, 0.0, version=12)
+        self.assertEqual(f.shape, (14,))
+        self.assertTrue(np.isfinite(f).all())
+        np.testing.assert_array_equal(f, compact_pair_features(z, z, z, z, b, a, 0.0, version=12))
+        self.assertEqual(f[11], 1.0)
+        self.assertEqual(f[12], 0.0)
+        self.assertEqual(f[13], 0.0)
+
+    def test_fresh_sample_is_disjoint_from_previous_and_training(self):
+        original = load_articles(ROOT / 'neural/amostra_real.json')
+        independent = load_articles(ROOT / 'neural/amostra_independente.json')
+        expanded = training_data(ROOT / 'neural/amostra_treino_ampliado.json')
+        fresh = load_articles(ROOT / 'neural/amostra_independente_v12.json')
+        for key in ('id', 'evento', 'fonte'):
+            self.assertFalse({a[key] for a in original + independent + expanded} & {a[key] for a in fresh})
+        self.assertEqual(len(fresh), 14)
+        self.assertEqual(len({a['evento'] for a in fresh}), 7)
+        with self.assertRaises(ValueError):
+            training_data(ROOT / 'neural/amostra_independente_v12.json')
+
     def test_same_year_is_not_content_match_in_v9(self):
         z = np.zeros(2)
         f8 = compact_pair_features(z, z, z, z, 'hospital 2020', 'enchente 2020', 0, version=8)
@@ -143,8 +166,8 @@ class VocabularyTests(unittest.TestCase):
 
     def test_extended_training_is_disjoint_from_both_test_sets(self):
         training = training_data(ROOT / 'neural/amostra_treino_ampliado.json')
-        self.assertEqual(len(training), 68)
-        self.assertEqual(len({a['evento'] for a in training}), 34)
+        self.assertEqual(len(training), 112)
+        self.assertEqual(len({a['evento'] for a in training}), 56)
         with self.assertRaises(ValueError):
             training_data(ROOT / 'neural/amostra_independente.json')
 
@@ -154,7 +177,7 @@ class VocabularyTests(unittest.TestCase):
                  for a, b in combinations(training, 2)]
         model = train(training, pairs, max_features=128)
         self.assertEqual(model['verifier_training'], 'acontecimentos separados')
-        self.assertEqual(model['verifier_training_positive'], sum(p['relacionadas'] for p in pairs))
+        self.assertEqual(model['verifier_training_positive'], 2 * sum(p['relacionadas'] for p in pairs))
         self.assertLess(model['verifier_training_pairs'], len(pairs))
         self.assertEqual(model['verifier'].hidden_layer_sizes, (50,))
 
