@@ -2,6 +2,9 @@ name: Avaliação das redes
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/avaliar-redes.yml'
 
 permissions:
   contents: read
@@ -21,7 +24,8 @@ jobs:
       - name: Validar somente nos acontecimentos de treino
         run: |
           set -o pipefail
-          python neural/validar_treino.py | tee validacao-treino.json
+          python neural/validar_treino.py --particoes 3 | tee validacao-treino.json
+          python neural/validar_treino.py --particoes 4 | tee validacao-treino-4.json
       - name: Avaliar notícias reais
         run: |
           set -o pipefail
@@ -32,5 +36,6 @@ jobs:
           path: |
             avaliacao.json
             validacao-treino.json
+            validacao-treino-4.json
             modelo-experimental.joblib
           if-no-files-found: error
