@@ -350,5 +350,357 @@
     "setor": "infraestrutura",
     "texto": "Repórteres visitaram o vão central e estruturas internas da ponte fluminense para revelar como a equipe cuidava da infraestrutura.",
     "fonte": "https://memoriaglobo.globo.com/perfil/toninho-marins/noticia/toninho-marins.ghtml"
+  },
+  {
+    "id": "diretas-ja-1984-1",
+    "evento": "diretas-ja-1984",
+    "divisao": "treino",
+    "setor": "instituicoes",
+    "texto": "A campanha Diretas Já mobilizou manifestações em defesa da escolha do presidente por votação popular após a proposta de emenda apresentada por Dante de Oliveira em 1983.",
+    "fonte": "https://memoriaglobo.globo.com/erros/diretas-ja/noticia/diretas-ja.ghtml"
+  },
+  {
+    "id": "diretas-ja-1984-2",
+    "evento": "diretas-ja-1984",
+    "divisao": "treino",
+    "setor": "instituicoes",
+    "texto": "O movimento pressionava o Congresso a restaurar a eleição direta para a Presidência da República, em meio às mobilizações políticas de 1984.",
+    "fonte": "https://memoriaglobo.globo.com/erros/diretas-ja/noticia/diretas-ja.ghtml"
+  },
+  {
+    "id": "presidencial-brasil-1989-1",
+    "evento": "presidencial-brasil-1989",
+    "divisao": "treino",
+    "setor": "instituicoes",
+    "texto": "No primeiro turno das eleições presidenciais de 15 de novembro de 1989, equipes de reportagem acompanharam a votação em vários estados.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/eleicoes-presidenciais-1989/noticia/eleicoes-presidenciais-1989.ghtml"
+  },
+  {
+    "id": "presidencial-brasil-1989-2",
+    "evento": "presidencial-brasil-1989",
+    "divisao": "treino",
+    "setor": "instituicoes",
+    "texto": "A campanha pela Presidência da República em 1989 foi acompanhada pelos telejornais, com pesquisas eleitorais, entrevistas e análise dos resultados.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/eleicoes-presidenciais-1989/noticia/eleicoes-presidenciais-1989.ghtml"
+  },
+  {
+    "id": "obama-eleicao-2008-1",
+    "evento": "obama-eleicao-2008",
+    "divisao": "treino",
+    "setor": "internacional",
+    "texto": "Barack Obama foi eleito presidente dos Estados Unidos em novembro de 2008 após a disputa com o republicano John McCain.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/eleicoes-americanas-2008/noticia/eleicoes-americanas-2008.ghtml"
+  },
+  {
+    "id": "obama-eleicao-2008-2",
+    "evento": "obama-eleicao-2008",
+    "divisao": "treino",
+    "setor": "internacional",
+    "texto": "O candidato democrata venceu a eleição americana de 2008 e tornou-se o primeiro presidente negro eleito na história do país.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/eleicoes-americanas-2008/noticia/eleicoes-americanas-2008.ghtml"
+  },
+  {
+    "id": "obama-reeleicao-2012-1",
+    "evento": "obama-reeleicao-2012",
+    "divisao": "treino",
+    "setor": "internacional",
+    "texto": "Em 2012, Barack Obama conquistou um segundo mandato presidencial nos Estados Unidos ao derrotar Mitt Romney.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-nacional/reportagens-e-entrevistas/noticia/reeleicao-de-barack-obama.ghtml"
+  },
+  {
+    "id": "obama-reeleicao-2012-2",
+    "evento": "obama-reeleicao-2012",
+    "divisao": "treino",
+    "setor": "internacional",
+    "texto": "Na eleição americana de 2012, o democrata obteve 332 votos no colégio eleitoral, superando o candidato republicano na corrida pela Casa Branca.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-nacional/reportagens-e-entrevistas/noticia/reeleicao-de-barack-obama.ghtml"
+  },
+  {
+    "id": "brasilia-inauguracao-1960-1",
+    "evento": "brasilia-inauguracao-1960",
+    "divisao": "treino",
+    "setor": "infraestrutura",
+    "texto": "Brasília foi inaugurada em 1960 para abrigar a capital federal, com o planejamento urbano concebido por Lúcio Costa e Oscar Niemeyer.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/bom-dia-df/noticia/jornalismo-local-distrito-federal.ghtml"
+  },
+  {
+    "id": "brasilia-inauguracao-1960-2",
+    "evento": "brasilia-inauguracao-1960",
+    "divisao": "treino",
+    "setor": "infraestrutura",
+    "texto": "A construção da nova sede administrativa do Brasil reuniu arquitetura modernista e organização do Plano Piloto em torno do Eixo Monumental.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/bom-dia-df/noticia/jornalismo-local-distrito-federal.ghtml"
+  },
+  {
+    "id": "seca-nordeste-1983-1",
+    "evento": "seca-nordeste-1983",
+    "divisao": "treino",
+    "setor": "ambiente",
+    "texto": "Em 1983, a seca castigava o Nordeste e uma reportagem acompanhou a romaria em Bom Jesus da Lapa, na Bahia, onde devotos pediam chuva.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/seca-no-nordeste/noticia/seca-no-nordeste.ghtml"
+  },
+  {
+    "id": "seca-nordeste-1983-2",
+    "evento": "seca-nordeste-1983",
+    "divisao": "treino",
+    "setor": "ambiente",
+    "texto": "A falta de água na zona rural baiana provocava dificuldades de abastecimento e perdas agrícolas, com reservatórios secos durante a estiagem.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/seca-no-nordeste/noticia/seca-no-nordeste.ghtml"
+  },
+  {
+    "id": "fiscais-floresta-rondonia-2019-1",
+    "evento": "fiscais-floresta-rondonia-2019",
+    "divisao": "treino",
+    "setor": "ambiente",
+    "texto": "Em setembro de 2019, o Fantástico investigou ameaças contra servidores ambientais que combatiam o desmatamento na Amazônia.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/fantastico/reportagens/noticia/os-defensores-da-floresta.ghtml"
+  },
+  {
+    "id": "fiscais-floresta-rondonia-2019-2",
+    "evento": "fiscais-floresta-rondonia-2019",
+    "divisao": "treino",
+    "setor": "ambiente",
+    "texto": "A reportagem sobre o Parque Nacional de Pacaás Novos, em Rondônia, abordou riscos enfrentados por agentes do Ibama e do ICMBio na fiscalização.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/fantastico/reportagens/noticia/os-defensores-da-floresta.ghtml"
+  },
+  {
+    "id": "terremoto-chile-2010-1",
+    "evento": "terremoto-chile-2010",
+    "divisao": "treino",
+    "setor": "ambiente",
+    "texto": "Um terremoto atingiu o Chile em fevereiro de 2010, deixando localidades da região central com interrupções de energia, comunicação e estradas.",
+    "fonte": "https://memoriaglobo.globo.com/google/amp/jornalismo/coberturas/terremoto-no-chile/noticia/terremoto-no-chile.ghtml"
+  },
+  {
+    "id": "terremoto-chile-2010-2",
+    "evento": "terremoto-chile-2010",
+    "divisao": "treino",
+    "setor": "ambiente",
+    "texto": "Após o abalo sísmico chileno, o aeroporto de Santiago sofreu interrupção das operações e autoridades emitiram alertas relativos ao oceano Pacífico.",
+    "fonte": "https://memoriaglobo.globo.com/google/amp/jornalismo/coberturas/terremoto-no-chile/noticia/terremoto-no-chile.ghtml"
+  },
+  {
+    "id": "terremoto-japao-2011-1",
+    "evento": "terremoto-japao-2011",
+    "divisao": "treino",
+    "setor": "ambiente",
+    "texto": "O terremoto de março de 2011 no Japão provocou ondas que atingiram a região costeira nordeste do país.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/bom-dia-brasil/noticia/terremoto-no-japao.ghtml"
+  },
+  {
+    "id": "terremoto-japao-2011-2",
+    "evento": "terremoto-japao-2011",
+    "divisao": "treino",
+    "setor": "ambiente",
+    "texto": "A sucessão de tremor e tsunami no território japonês causou problemas na usina nuclear de Fukushima, acompanhados pelos correspondentes de televisão.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/bom-dia-brasil/noticia/terremoto-no-japao.ghtml"
+  },
+  {
+    "id": "soja-cerrado-reportagem-1980-1",
+    "evento": "soja-cerrado-reportagem-1980",
+    "divisao": "treino",
+    "setor": "agricultura",
+    "texto": "A primeira edição do Globo Rural, em janeiro de 1980, mostrou o cultivo de soja no cerrado brasileiro.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/globo-rural/noticia/evolucao.ghtml"
+  },
+  {
+    "id": "soja-cerrado-reportagem-1980-2",
+    "evento": "soja-cerrado-reportagem-1980",
+    "divisao": "treino",
+    "setor": "agricultura",
+    "texto": "O programa agrícola estreou com uma matéria sobre produtividade da soja em uma região antes considerada pouco favorável ao plantio.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/globo-rural/noticia/evolucao.ghtml"
+  },
+  {
+    "id": "greve-csn-1988-1",
+    "evento": "greve-csn-1988",
+    "divisao": "treino",
+    "setor": "trabalho",
+    "texto": "A paralisação dos trabalhadores da Companhia Siderúrgica Nacional em 1988 recebeu cobertura dos telejornais locais e nacionais.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/greves-na-csn/noticia/greves-na-csn.ghtml"
+  },
+  {
+    "id": "greve-csn-1988-2",
+    "evento": "greve-csn-1988",
+    "divisao": "treino",
+    "setor": "trabalho",
+    "texto": "Repórteres acompanharam a mobilização de operários da siderúrgica, que permaneceram dentro da usina durante o movimento grevista.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/greves-na-csn/noticia/greves-na-csn.ghtml"
+  },
+  {
+    "id": "febre-amarela-campanha-2018-1",
+    "evento": "febre-amarela-campanha-2018",
+    "divisao": "treino",
+    "setor": "saude",
+    "texto": "A elevação dos casos de febre amarela em 2018, sobretudo no Sudeste, levou à realização de uma campanha de imunização.",
+    "fonte": "https://memoriaglobo.globo.com/exclusivo-memoria-globo/projetos-especiais/campanhas-de-vacinacao/noticia/febre-amarela.ghtml"
+  },
+  {
+    "id": "febre-amarela-campanha-2018-2",
+    "evento": "febre-amarela-campanha-2018",
+    "divisao": "treino",
+    "setor": "saude",
+    "texto": "O Jornal Hoje apresentou em agosto de 2018 dados sobre o avanço da febre amarela em relação ao ano anterior e a resposta por meio da vacinação.",
+    "fonte": "https://memoriaglobo.globo.com/exclusivo-memoria-globo/projetos-especiais/campanhas-de-vacinacao/noticia/febre-amarela.ghtml"
+  },
+  {
+    "id": "vacina-sarampo-fiocruz-1982-1",
+    "evento": "vacina-sarampo-fiocruz-1982",
+    "divisao": "treino",
+    "setor": "saude",
+    "texto": "Em 1982, uma reportagem do Jornal Nacional mostrou a produção nacional de uma vacina contra o sarampo pela Fundação Oswaldo Cruz.",
+    "fonte": "https://memoriaglobo.globo.com/exclusivo-memoria-globo/projetos-especiais/campanhas-de-vacinacao/noticia/sarampo.ghtml"
+  },
+  {
+    "id": "vacina-sarampo-fiocruz-1982-2",
+    "evento": "vacina-sarampo-fiocruz-1982",
+    "divisao": "treino",
+    "setor": "saude",
+    "texto": "A iniciativa de imunização desenvolvida na Fiocruz durante a década de 1980 buscava contribuir para a eliminação do sarampo no Brasil.",
+    "fonte": "https://memoriaglobo.globo.com/exclusivo-memoria-globo/projetos-especiais/campanhas-de-vacinacao/noticia/sarampo.ghtml"
+  },
+  {
+    "id": "cerebro-aprendizado-2013-1",
+    "evento": "cerebro-aprendizado-2013",
+    "divisao": "treino",
+    "setor": "educacao",
+    "texto": "O Jornal da Globo estreou em março de 2013 uma série de reportagens sobre neurociência e suas aplicações na aprendizagem.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-da-globo/series/noticia/cerebro-maquina-de-aprender.ghtml"
+  },
+  {
+    "id": "cerebro-aprendizado-2013-2",
+    "evento": "cerebro-aprendizado-2013",
+    "divisao": "treino",
+    "setor": "educacao",
+    "texto": "A série Cérebro, máquina de aprender apresentou relações entre o funcionamento cerebral e atividades como educação, dança e esportes.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-da-globo/series/noticia/cerebro-maquina-de-aprender.ghtml"
+  },
+  {
+    "id": "palmeiras-libertadores-2020-1",
+    "evento": "palmeiras-libertadores-2020",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "O Palmeiras ergueu a taça da Libertadores na edição de 2020, conquistando seu segundo título continental.",
+    "fonte": "https://ge.globo.com/futebol/times/palmeiras/noticia/2026/11/27/bastidores-do-tri-as-historias-pouco-lembradas-dos-titulos-do-palmeiras-na-libertadores.ghtml"
+  },
+  {
+    "id": "palmeiras-libertadores-2020-2",
+    "evento": "palmeiras-libertadores-2020",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "A conquista de 2020 integrou a trajetória alviverde de campeonatos da América do Sul, entre o primeiro troféu de 1999 e o tricampeonato de 2021.",
+    "fonte": "https://ge.globo.com/futebol/times/palmeiras/noticia/2026/11/27/bastidores-do-tri-as-historias-pouco-lembradas-dos-titulos-do-palmeiras-na-libertadores.ghtml"
+  },
+  {
+    "id": "palmeiras-libertadores-2021-1",
+    "evento": "palmeiras-libertadores-2021",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "O Palmeiras superou o Flamengo por 2 a 1 em novembro de 2021 e conquistou pela terceira vez a Libertadores.",
+    "fonte": "https://ge.globo.com/futebol/times/palmeiras/noticia/2026/11/28/heroi-do-tri-deyverson-diz-nao-ser-idolo-e-quer-andreas-pereira-como-protagonista-do-tetra-do-palmeiras.ghtml"
+  },
+  {
+    "id": "palmeiras-libertadores-2021-2",
+    "evento": "palmeiras-libertadores-2021",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "Deyverson decidiu a final do torneio continental contra o rubro-negro carioca, marcando o gol que assegurou o tricampeonato palmeirense.",
+    "fonte": "https://ge.globo.com/futebol/times/palmeiras/noticia/2026/11/28/heroi-do-tri-deyverson-diz-nao-ser-idolo-e-quer-andreas-pereira-como-protagonista-do-tetra-do-palmeiras.ghtml"
+  },
+  {
+    "id": "futebol-ouro-rio-2016-1",
+    "evento": "futebol-ouro-rio-2016",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "A seleção brasileira de futebol masculino conquistou sua primeira medalha de ouro olímpica na Rio 2016 ao derrotar a Alemanha nos pênaltis.",
+    "fonte": "https://ge.globo.com/rj/olimpiadas/jogo/20-08-2016/ouro-masculino-brasil-alemanha/"
+  },
+  {
+    "id": "futebol-ouro-rio-2016-2",
+    "evento": "futebol-ouro-rio-2016",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "Após o empate por 1 a 1 na decisão do torneio olímpico, a defesa de Weverton nas cobranças ajudou o Brasil a superar a equipe alemã.",
+    "fonte": "https://ge.globo.com/rj/olimpiadas/jogo/20-08-2016/ouro-masculino-brasil-alemanha/"
+  },
+  {
+    "id": "futebol-ouro-toquio-2021-1",
+    "evento": "futebol-ouro-toquio-2021",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "O Brasil venceu a seleção espanhola por 2 a 1 em Yokohama na decisão do futebol masculino dos Jogos de Tóquio.",
+    "fonte": "https://ge.globo.com/olimpiadas/futebol/noticia/brasil-e-o-sexto-multicampeao-olimpico-no-futebol-masculino-veja-todos-os-medalhistas.ghtml"
+  },
+  {
+    "id": "futebol-ouro-toquio-2021-2",
+    "evento": "futebol-ouro-toquio-2021",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "A conquista olímpica diante da Espanha em 2021 deu ao futebol brasileiro seu segundo ouro nessa modalidade.",
+    "fonte": "https://ge.globo.com/olimpiadas/futebol/noticia/brasil-e-o-sexto-multicampeao-olimpico-no-futebol-masculino-veja-todos-os-medalhistas.ghtml"
+  },
+  {
+    "id": "rock-rio-2022-1",
+    "evento": "rock-rio-2022",
+    "divisao": "treino",
+    "setor": "cultura",
+    "texto": "O festival Rock in Rio de setembro de 2022 anunciou atrações como Green Day, Coldplay e Guns N Roses na Cidade do Rock.",
+    "fonte": "https://gshow.globo.com/festivais/rock-in-rio/noticia/rock-in-rio-2022-atracoes-confirmadas-e-datas-das-apresentacoes-veja-tudo.ghtml"
+  },
+  {
+    "id": "rock-rio-2022-2",
+    "evento": "rock-rio-2022",
+    "divisao": "treino",
+    "setor": "cultura",
+    "texto": "A programação musical da edição de 2022 também incluía apresentações de Avril Lavigne, Camila Cabello, Djavan e artistas brasileiros.",
+    "fonte": "https://gshow.globo.com/festivais/rock-in-rio/noticia/rock-in-rio-2022-atracoes-confirmadas-e-datas-das-apresentacoes-veja-tudo.ghtml"
+  },
+  {
+    "id": "rock-rio-2024-1",
+    "evento": "rock-rio-2024",
+    "divisao": "treino",
+    "setor": "cultura",
+    "texto": "Katy Perry, Karol G e IZA estavam entre as atrações previstas para o dia 20 de setembro do Rock in Rio de 2024.",
+    "fonte": "https://gshow.globo.com/festivais/rock-in-rio/2024/noticia/programacao-rock-in-rio-2024-sexta-dia-20-tem-katy-perry-karol-g-e-iza-entre-as-atracoes.ghtml"
+  },
+  {
+    "id": "rock-rio-2024-2",
+    "evento": "rock-rio-2024",
+    "divisao": "treino",
+    "setor": "cultura",
+    "texto": "O festival celebrou quatro décadas em uma edição com nomes como Ed Sheeran e Imagine Dragons, na zona oeste da capital fluminense.",
+    "fonte": "https://gshow.globo.com/festivais/rock-in-rio/2024/noticia/programacao-rock-in-rio-2024-sexta-dia-20-tem-katy-perry-karol-g-e-iza-entre-as-atracoes.ghtml"
+  },
+  {
+    "id": "tele-globo-1965-1",
+    "evento": "tele-globo-1965",
+    "divisao": "treino",
+    "setor": "tecnologia",
+    "texto": "A TV Globo iniciou suas transmissões em abril de 1965 com um noticiário de meia hora chamado Tele Globo.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/tele-globo/noticia/tele-globo.ghtml"
+  },
+  {
+    "id": "tele-globo-1965-2",
+    "evento": "tele-globo-1965",
+    "divisao": "treino",
+    "setor": "tecnologia",
+    "texto": "O primeiro telejornal da emissora foi organizado por Mauro Salles e apresentava informações nacionais e internacionais desde a inauguração do canal.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/tele-globo/noticia/tele-globo.ghtml"
+  },
+  {
+    "id": "jornal-nacional-1969-1",
+    "evento": "jornal-nacional-1969",
+    "divisao": "treino",
+    "setor": "tecnologia",
+    "texto": "Em setembro de 1969, o Jornal Nacional estreou com transmissão em rede por satélite para diferentes regiões brasileiras.",
+    "fonte": "https://memoriaglobo.globo.com/google/amp/exclusivo-memoria-globo/projetos-especiais/g5-emissoras-da-globo/noticia/g5-a-globo-em-sao-paulo.ghtml"
+  },
+  {
+    "id": "jornal-nacional-1969-2",
+    "evento": "jornal-nacional-1969",
+    "divisao": "treino",
+    "setor": "tecnologia",
+    "texto": "O noticiário nacional começou com quinze minutos de duração, organizado em blocos de informações locais, nacionais e internacionais.",
+    "fonte": "https://memoriaglobo.globo.com/google/amp/exclusivo-memoria-globo/projetos-especiais/g5-emissoras-da-globo/noticia/g5-a-globo-em-sao-paulo.ghtml"
   }
 ]
