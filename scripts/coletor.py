@@ -20,6 +20,7 @@ from urllib.robotparser import RobotFileParser
 from xml.etree import ElementTree as ET
 
 from acervo import ROOT, VEHICLES, canonical_url, source_id, date_hint, validate
+from contexto import metadata_terms
 
 AGENT = "PRISMA-acervo/1.0"
 MAX_BYTES = 4 * 1024 * 1024
@@ -291,7 +292,23 @@ def parse_article(body):
     m=p.meta
     if not obj and m.get("og:type") not in ("article","news"):
         raise ValueError("Página não identificada como artigo")
-    when=pubdate(obj.get("datePublished")) or pubdate(m.get("article:published_time"))
+    when=pubdate(obj.get("datePublished")) or pubdate(m.get("article:published_time")) or pubdate(m.get("datepublished"))
+    # Usar somente termos independentes de metadados públicos, sem persistir a descrição.
+    desc=obj.get("description") or m.get("og:description") or m.get("description")
+    terms=metadata_terms(desc) if isinstance(desc,str) else []
+    kw=obj.get("keywords") or m.get("keywords")
+    if isinstance(kw,list):
+        kw=" ".join(x for x in kw if isinstance(x,str))
+    if isinstance(kw,str):
+        terms=sorted(set(terms)|set(metadata_terms(kw)))[:24]
+    places=obj.get("contentLocation")
+    if not isinstance(places,list):
+        places=[places]
+    places=[clean(x.get("name") if isinstance(x,dict) else x,100) for x in places if isinstance(x,(str,dict))]
+    section=obj.get("articleSection") or m.get("article:section")
+    context={"termos_metadados":terms,"locais_declarados":[x for x in places if x][:8],
+             "editoria_declarada":clean(section,100) if isinstance(section,str) else None,
+             "origem":"metadados-html"}
     author=obj.get("author")
     if isinstance(author,dict):
         author=author.get("name")
@@ -299,7 +316,7 @@ def parse_article(body):
         author=", ".join(a.get("name","") for a in author if isinstance(a,dict) and isinstance(a.get("name"),str))
     return {"titulo":clean(obj.get("headline") or m.get("og:title")),
             "data_publicacao":when,"origem_data":"metadados-artigo" if when else None,
-            "autor":clean(author or m.get("author"))}
+            "autor":clean(author or m.get("author")),"contexto":context}
 
 
 def candidate(raw, origin, today):
@@ -313,7 +330,8 @@ def candidate(raw, origin, today):
             "titulo":clean(raw.get("titulo")),"autor":clean(raw.get("autor")),
             "data_publicacao":when,"origem_data":raw.get("origem_data") if when else None,
             "data_indicada_url":date_hint(url),"setor_sugerido":sector_for(url),
-            "proveniencia":origin,"data_captura":today,"situacao":"revisao-pendente"}
+            "proveniencia":origin,"data_captura":today,"situacao":"revisao-pendente",
+            **({"contexto":raw["contexto"]} if "contexto" in raw else {})}
 
 
 def in_scope(c, start,end,sector,include_unknown):
@@ -388,6 +406,10 @@ def merge_queue(previous, incoming, catalog):
             if not old.get("data_publicacao") and c.get("data_publicacao"):
                 old["data_publicacao"]=c["data_publicacao"]
                 old["origem_data"]=c["origem_data"]
+            if "contexto" in c:
+                old["contexto"]=c["contexto"]
+                old["proveniencia_contexto"]=c["proveniencia"]
+                old["data_captura_contexto"]=c["data_captura"]
             old["fonte_ja_cadastrada"]=c["fonte_ja_cadastrada"]
     return sorted(result.values(),key=lambda x:x["id"])
 
@@ -418,7 +440,7 @@ def main():
     if args.modo=="enriquecer" and not urls:
         # Priorizar as fontes descobertas ainda sem título, antes do catálogo antigo.
         eligible=[c for c in previous if c["situacao"]=="revisao-pendente"
-                  and urlsplit(c["url"]).netloc in hosts and not c.get("titulo")
+                  and urlsplit(c["url"]).netloc in hosts and (not c.get("titulo") or "contexto" not in c)
                   and not any(part in urlsplit(c["url"]).path for part in ("/especial-publicitario/", "/playlist/"))]
         urls=[c["url"] for c in eligible]
         urls+= [s["url"] for s in db["fontes"] if urlsplit(s["url"]).netloc in hosts and not s["data_publicacao"]]
@@ -434,6 +456,7 @@ def main():
             "requisicoes":fetcher.requests,"encontradas":len(incoming),"novas_no_acervo":sum(c["id"] not in known for c in incoming),
             "fila_total":len(merged),"datas_publicacao_informadas":sum(bool(c["data_publicacao"]) for c in incoming),
             "setores":dict(Counter(c["setor_sugerido"] for c in incoming)),"falhas":errors,
+            "contextos_com_termos":sum(bool(c.get("contexto",{}).get("termos_metadados")) for c in incoming),
             "observacao":"Amostra limitada, metadados pendentes de revisão. Nenhuma ausência na coleta significa ausência de cobertura."}
     (args.saida/"relatorio.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False,indent=2))
