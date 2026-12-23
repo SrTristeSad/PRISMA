@@ -21,3 +21,10 @@ Avaliá-los em notícias e acontecimentos não usados no treinamento é necessá
 `joblib` usa pickle: **carregue apenas modelos gerados por você e fontes confiáveis**. Não coloque informações privadas em um repositório público.
 
 GitHub guarda o código; GitHub Pages publica páginas estáticas, não executa este Python. O servidor executa o comando e produz JSON local; publicar ou integrar as sugestões ao site é etapa futura e deve passar por revisão. GitHub Actions pode executar tarefas temporárias, sem serviço permanente, sujeito às condições e limites da conta.
+
+
+## Executar sob demanda no GitHub
+
+Na página do repositório, abra **Actions → Análise neural manual → Run workflow**. Selecione a branch e os caminhos dos arquivos JSON existentes no repositório; os valores padrão usam somente exemplos fictícios. Deixe o caminho de pares vazio para executar sem verificadora treinada. Ao concluir, abra a execução e baixe o artefato **sugestoes-prisma**, que contém `sugestoes.json`. O processo termina automaticamente e não fica rodando continuamente.
+
+Cada execução treina novos modelos com os dados indicados e gera sugestões. Ela não atualiza o site e não salva o modelo para a próxima execução; baixar o resultado ou integrá-lo após revisão é um passo separado. As execuções estão sujeitas à disponibilidade, aos limites da conta e à retenção dos artefatos do GitHub Actions.
