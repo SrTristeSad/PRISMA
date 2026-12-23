@@ -14,6 +14,8 @@ from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.neural_network import MLPClassifier, MLPRegressor
 
 SEED = 42
+REFERENCE_THRESHOLD = 0.5
+STRONG_THRESHOLD = 0.7
 STOPWORDS_PT = frozenset('a ao aos as com da das de do dos e em entre na nas no nos o os para pela pelo por que se um uma'.split())
 
 
@@ -51,7 +53,7 @@ def raw_char_grams(tokens):
     return {word[i:i + 3] for word in padded for i in range(len(word) - 2)}
 
 
-def compact_pair_features(a, b, x, y, raw_a, raw_b, char_similarity):
+def compact_pair_features(a, b, x, y, raw_a, raw_b, char_similarity, version=8):
     """Indicadores simétricos, independentes das coordenadas latentes individuais."""
     words_a, words_b = raw_tokens(raw_a), raw_tokens(raw_b)
     denominator = np.linalg.norm(a) * np.linalg.norm(b)
@@ -64,8 +66,10 @@ def compact_pair_features(a, b, x, y, raw_a, raw_b, char_similarity):
     different_years = bool(years_a and years_b and years_a.isdisjoint(years_b))
     common = len(words_a & words_b)
     shorter = min(len(words_a), len(words_b))
+    content_overlap = token_overlap({w for w in words_a if not re.fullmatch(r'(?:19|20)\d{2}', w)},
+                                    {w for w in words_b if not re.fullmatch(r'(?:19|20)\d{2}', w)})
     return np.array([
-        latent, lexical_cosine, lexical_overlap, float(same_year),
+        latent, lexical_cosine, lexical_overlap, float(same_year) if version < 9 else content_overlap,
         float(different_years), float(char_similarity), token_overlap(words_a, words_b),
         token_overlap(raw_char_grams(words_a), raw_char_grams(words_b)),
         common / shorter if shorter else 0.0, common / (common + 3.0)
@@ -121,7 +125,7 @@ def train(articles, pairs, max_features=512):
                                       lowercase=True, max_features=2048, dtype=np.float32)
     char_x = char_vectorizer.fit_transform([a['texto'] for a in articles])
     char_sim = cosine_similarity(char_x)
-    bundle = {'version': 8, 'vectorizer': vectorizer, 'char_vectorizer': char_vectorizer,
+    bundle = {'version': 9, 'vectorizer': vectorizer, 'char_vectorizer': char_vectorizer,
               'explorer': explorer, 'verifier': None}
     if pairs:
         by_id = {a['id']: i for i, a in enumerate(articles)}
@@ -138,7 +142,7 @@ def train(articles, pairs, max_features=512):
             seen.add(key)
             i, j = by_id[left], by_id[right]
             features.append(compact_pair_features(embeddings[i], embeddings[j], x[i], x[j],
-                                                  articles[i]['texto'], articles[j]['texto'], char_sim[i, j]))
+                                                  articles[i]['texto'], articles[j]['texto'], char_sim[i, j], version=9))
             labels.append(int(label))
         if set(labels) != {0, 1}:
             raise ValueError('A verificadora precisa de exemplos relacionados e não relacionados.')
@@ -147,11 +151,28 @@ def train(articles, pairs, max_features=512):
         # Equilibrar as classes impede que muitos pares negativos dominem o treino.
         positive = np.flatnonzero(np.asarray(labels) == 1)
         negative = np.flatnonzero(np.asarray(labels) == 0)
+        # Dar peso adicional a negativos difíceis: textos semelhantes, mas com
+        # rótulo revisado de acontecimentos diferentes.
+        matrix = np.asarray(features)
+        hardness = matrix[negative, 1] + matrix[negative, 6] + matrix[negative, 7]
+        hard = negative[np.argsort(-hardness, kind='stable')[:max(1, len(negative) // 4)]]
+        negative = np.concatenate((negative, hard, hard))
         size = max(len(positive), len(negative))
         chosen = np.concatenate((np.resize(positive, size), np.resize(negative, size)))
         verifier.fit(np.asarray(features)[chosen], np.asarray(labels)[chosen])
         bundle['verifier'] = verifier
     return bundle
+
+
+def verification_priority(score):
+    """Faixas operacionais de revisão, não vereditos sobre os fatos."""
+    if score is None:
+        return None
+    if score >= STRONG_THRESHOLD:
+        return 'sugestão forte'
+    if score >= REFERENCE_THRESHOLD:
+        return 'inconclusiva'
+    return 'sugestão fraca'
 
 
 def suggest(bundle, articles, top_k=3):
@@ -192,6 +213,11 @@ def suggest(bundle, articles, top_k=3):
                 raw_char_similarity = np.array([[token_overlap(a, b) for b in grams] for a in grams])
                 ranking = (0.15 * similarity + 0.25 * lexical_similarity + 0.20 * char_similarity +
                            0.20 * raw_similarity + 0.20 * raw_char_similarity)
+                if bundle.get('version', 1) >= 9:
+                    # Textos de comprimentos distintos podem narrar o mesmo fato.
+                    containment = np.array([[len(a & b) / min(len(a), len(b))
+                                             if a and b else 0.0 for b in tokens] for a in tokens])
+                    ranking = 0.85 * ranking + 0.15 * containment
         if bundle.get('version', 1) >= 6:
             years = [set(re.findall(r'\b(?:19|20)\d{2}\b', a['texto'])) for a in articles]
             for i, year_i in enumerate(years):
@@ -218,7 +244,8 @@ def suggest(bundle, articles, top_k=3):
             verifier = bundle['verifier']
             if bundle.get('version', 1) >= 8:
                 features = compact_pair_features(embeddings[i], embeddings[j], dense_vectors[i], dense_vectors[j],
-                                                 articles[i]['texto'], articles[j]['texto'], char_similarity[i, j])
+                                                 articles[i]['texto'], articles[j]['texto'], char_similarity[i, j],
+                                                 version=bundle.get('version', 1))
             elif bundle.get('version', 1) >= 7:
                 features = pair_features(embeddings[i], embeddings[j], dense_vectors[i], dense_vectors[j],
                                          articles[i]['texto'], articles[j]['texto'], char_similarity[i, j], raw_similarity[i, j])
@@ -251,6 +278,9 @@ def suggest(bundle, articles, top_k=3):
         scores = bundle['verifier'].predict_proba(np.asarray(pending_features))[:, 1]
         for index, score in zip(pending_indices, scores):
             records[index]['pontuacao_verificadora'] = round(float(score), 4)
+    if bundle.get('version', 1) >= 9:
+        for record in records:
+            record['prioridade_verificadora'] = verification_priority(record['pontuacao_verificadora'])
     return records
 
 
