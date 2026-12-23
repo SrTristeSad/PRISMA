@@ -1,6 +1,9 @@
 name: Avaliação das redes
 
 on:
+  push:
+    paths:
+      - '.github/workflows/avaliar-redes.yml'
   workflow_dispatch:
 
 permissions:
@@ -21,9 +24,11 @@ jobs:
       - name: Avaliar notícias reais
         run: |
           set -o pipefail
-          python neural/avaliar_real.py | tee avaliacao.json
+          python neural/avaliar_real.py --modelo modelo-experimental.joblib | tee avaliacao.json
       - uses: actions/upload-artifact@v4
         with:
           name: avaliacao-redes
-          path: avaliacao.json
+          path: |
+            avaliacao.json
+            modelo-experimental.joblib
           if-no-files-found: error
