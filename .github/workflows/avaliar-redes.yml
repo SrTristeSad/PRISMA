@@ -2,6 +2,9 @@ name: Avaliação das redes
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/avaliar-redes.yml'
 
 permissions:
   contents: read
@@ -33,21 +36,23 @@ jobs:
         run: |
           set -o pipefail
           python neural/avaliar_real.py --treino-ampliado neural/amostra_treino_ampliado.json --modelo modelo-experimental.joblib | tee avaliacao.json
-      - name: Comparar v10 e v11 no teste externo
+      - name: Comparar v11 e v12 nos testes externos
         run: |
           set -o pipefail
-          git show cb37816cb6377caf93af0748e115e048c4ff452c:neural/prisma_neural.py > "$RUNNER_TEMP/prisma_v10.py"
-          python neural/avaliar_real.py --teste-externo neural/amostra_independente.json --referencia "$RUNNER_TEMP/prisma_v10.py" | tee independente-v10.json
-          python neural/avaliar_real.py --treino-ampliado neural/amostra_treino_ampliado.json --teste-externo neural/amostra_independente.json --referencia "$RUNNER_TEMP/prisma_v10.py" | tee independente-v10-ampliado.json
-          python neural/avaliar_real.py --treino-ampliado neural/amostra_treino_ampliado.json --teste-externo neural/amostra_independente.json | tee independente-v11.json
+          git show 96005441662a49b977026e1ef8c24bf6fcd81c91:neural/prisma_neural.py > "$RUNNER_TEMP/prisma_v11.py"
+          git show 96005441662a49b977026e1ef8c24bf6fcd81c91:neural/amostra_treino_ampliado.json > "$RUNNER_TEMP/treino-v11.json"
+          for sample in amostra_independente amostra_independente_v12; do
+            python neural/avaliar_real.py --treino-ampliado "$RUNNER_TEMP/treino-v11.json" --teste-externo "neural/$sample.json" --referencia "$RUNNER_TEMP/prisma_v11.py" | tee "$sample-v11.json"
+            python neural/avaliar_real.py --treino-ampliado neural/amostra_treino_ampliado.json --teste-externo "neural/$sample.json" --referencia "$RUNNER_TEMP/prisma_v11.py" | tee "$sample-v11-ampliado.json"
+            python neural/avaliar_real.py --treino-ampliado neural/amostra_treino_ampliado.json --teste-externo "neural/$sample.json" | tee "$sample-v12.json"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: avaliacao-redes
           path: |
             avaliacao.json
-            independente-v10.json
-            independente-v10-ampliado.json
-            independente-v11.json
+            amostra_independente*-v11*.json
+            amostra_independente*-v12.json
             validacao-treino.json
             validacao-treino-4.json
             modelo-experimental.joblib
