@@ -36,3 +36,53 @@ O HTML carrega a cópia gerada `data/acervo.js`; não a edite diretamente. O val
 - Links para fontes e detalhes de proveniência de cada resumo.
 
 O período institucional começa em 1925, mas o primeiro fato na amostra é de 1960. Anos vazios significam somente ausência de registros no catálogo. A linha do tempo não comprova volume de cobertura, intenção, omissão ou viés editorial. Nenhum crédito ou acusação é atribuído automaticamente.
+
+## Coletor sob demanda
+
+O workflow **Coletar acervo PRISMA** tem seleção de domínio, período de publicação,
+setor sugerido pelo caminho editorial, modo e limites. O modo descobrir lê os
+sitemaps declarados em robots.txt (também aceita uma URL explícita de sitemap ou
+RSS/Atom do próprio veículo). O modo enriquecer visita somente as fontes
+já registradas, ou uma URL explicitamente fornecida. A coleta respeita regras
+de robots.txt, limita requisições e tamanho, não segue redirecionamentos e
+interrompe o host quando recebe 401, 403, 429 ou 503. Se robots não puder ser
+consultado, não consulta artigos. Sitemaps externos, comprimidos, bloqueados
+ou grandes demais não são contornados. Não copia o corpo da matéria.
+
+Exemplo de execução local:
+
+```sh
+python scripts/coletor.py --modo descobrir --veiculo g1.globo.com --inicio 2025-01-01 --fim 2025-12-31 --setor saude --requisicoes 12 --limite 50
+python scripts/coletor.py --modo enriquecer --veiculo memoriaglobo.globo.com --incluir-sem-data
+```
+
+Os resultados são **candidatos não avaliados**, em `coleta/pendentes.json`, e o
+relatório em `coleta/relatorio.json` contabiliza erros de acesso. A opção
+`publicar_fila` do workflow persiste apenas os candidatos na fila versionada
+`data/coleta_pendente.json`; sem essa opção basta baixar o artefato para revisão.
+Sitemap lastmod e data de atualização não são data de publicação; datas
+extraídas de URL são indicações. Datas explicitamente fornecidas pelo feed
+ou metadados do editor são preservadas com sua proveniência, não confirmadas
+automaticamente no banco. O filtro temporal inclui datas de URL indicativas;
+o setor sugerido não é uma classificação neural. A coleta limitada não
+pretende cobrir todos os anos ou publicações.
+
+### Revisão antes de inserir na linha do tempo
+
+Copie a fila retornada para `data/coleta_pendente.json`, sem descartar decisões
+anteriores. Crie um manifesto JSON contendo uma lista de decisões. Cada
+decisão contém `fonte_id`, `decisao` ("aprovar" ou "rejeitar"), `revisor`.
+A rejeição exige `justificativa`. Para uma nova fonte a aprovação exige
+`evento` (ID, ano, precisão, rótulo e setor) e `resumo` autoral verificado.
+Para fontes existentes, o evento já cadastrado é preservado. Inclua
+`titulo_original`, `autor` e `data_publicacao` apenas quando revisados.
+O ano do evento nunca é deduzido da data de publicação.
+
+```sh
+python scripts/revisar_coleta.py manifesto.json
+python scripts/acervo.py validar
+```
+
+O comando valida vínculos e atualiza banco, fila e exportação. Nenhum registro
+entra no treinamento V13 automaticamente. Atribuições editoriais e notas
+de qualidade continuam fora da coleta.
