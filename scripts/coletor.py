@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import argparse
+import gzip
+import io
+import zlib
 import json
 import re
 import time
@@ -70,6 +73,49 @@ def sector_for(url):
     return "esporte" if host == "ge.globo.com" else "cultura" if host == "gshow.globo.com" else "nao-classificado"
 
 
+def decode_response(body, encoding):
+    """Decodificar formatos HTTP comuns com limite também após descompressão."""
+    encoding = (encoding or "identity").strip().lower()
+    if len(body) > MAX_BYTES:
+        raise ValueError("Resposta comprimida excedeu o tamanho máximo")
+    if encoding == "identity":
+        data = body
+    elif encoding in ("gzip", "x-gzip"):
+        with gzip.GzipFile(fileobj=io.BytesIO(body)) as f:
+            data = f.read(MAX_BYTES+1)
+    elif encoding == "deflate":
+        try:
+            decoder = zlib.decompressobj()
+            data = decoder.decompress(body, MAX_BYTES+1)
+        except zlib.error:
+            decoder = zlib.decompressobj(-zlib.MAX_WBITS)
+            data = decoder.decompress(body, MAX_BYTES+1)
+        if not decoder.eof or decoder.unconsumed_tail:
+            raise ValueError("Resposta deflate incompleta ou acima do limite")
+    elif encoding == "br":
+        try:
+            import brotli
+        except ImportError as e:
+            raise ValueError("Brotli indisponível; instale requirements-coleta.txt") from e
+        decoder = brotli.Decompressor()
+        chunks = []
+        size = 0
+        for i in range(0,len(body),256):
+            chunk = decoder.process(body[i:i+256])
+            size += len(chunk)
+            if size > MAX_BYTES:
+                raise ValueError("Resposta Brotli acima do limite")
+            chunks.append(chunk)
+        if not decoder.is_finished():
+            raise ValueError("Resposta Brotli incompleta")
+        data = b"".join(chunks)
+    else:
+        raise ValueError("Codificação de resposta não suportada: " + encoding)
+    if len(data) > MAX_BYTES:
+        raise ValueError("Resposta descomprimida excedeu o tamanho máximo")
+    return data
+
+
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -95,15 +141,11 @@ class Fetcher:
         time.sleep(max(0, self.delay - (time.monotonic() - self.last)))
         self.requests += 1
         try:
-            with self.opener.open(Request(url,headers={"User-Agent": AGENT,"Accept": kind,"Accept-Encoding":"identity"}),timeout=15) as response:
+            with self.opener.open(Request(url,headers={"User-Agent": AGENT,"Accept": kind,"Accept-Encoding":"gzip, deflate, br"}),timeout=15) as response:
                 if response.geturl() != url:
                     raise ValueError("Redirecionamento não autorizado")
-                if response.headers.get("Content-Encoding","identity") != "identity":
-                    raise ValueError("Codificação de resposta não suportada")
                 body = response.read(MAX_BYTES+1)
-                if len(body) > MAX_BYTES:
-                    raise ValueError("Resposta excedeu o tamanho máximo")
-                return body
+                return decode_response(body,response.headers.get("Content-Encoding","identity"))
         except HTTPError as exc:
             if exc.code in (401,403,429,503):
                 self.blocked.add(host)
@@ -114,12 +156,16 @@ class Fetcher:
     def policy(self, host):
         if host not in self.robots:
             url = f"https://{host}/robots.txt"
-            body = self.raw(url,"text/plain")
-            if b"<html" in body.lower()[:512]:
-                raise ValueError("robots.txt inválido")
-            robot = RobotFileParser(url)
-            robot.parse(body.decode("utf-8",errors="replace").splitlines())
-            self.robots[host] = robot
+            try:
+                body = self.raw(url,"text/plain")
+                if b"<html" in body.lower()[:512]:
+                    raise ValueError("robots.txt inválido")
+                robot = RobotFileParser(url)
+                robot.parse(body.decode("utf-8",errors="replace").splitlines())
+                self.robots[host] = robot
+            except Exception:
+                self.blocked.add(host)
+                raise
         return self.robots[host]
 
     def get(self,url,kind="application/xml,text/xml,text/html"):
@@ -295,7 +341,7 @@ def collect(fetcher, hosts, urls, mode, start,end,sector,limit,include_unknown,t
         u=queue.popleft()
         try:
             u=public_url(u)
-            if urlsplit(u).netloc not in hosts:
+            if urlsplit(u).netloc not in hosts or urlsplit(u).netloc in getattr(fetcher,"blocked",set()):
                 continue
             if u in seen:
                 continue
