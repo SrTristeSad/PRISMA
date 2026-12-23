@@ -1,0 +1,100 @@
+[
+  {
+    "id": "botafogo-libertadores-2024-1",
+    "evento": "botafogo-libertadores-2024",
+    "divisao": "teste",
+    "texto": "O Botafogo conquistou seu primeiro título continental em 2024 ao superar o Atlético Mineiro na final da Libertadores.",
+    "fonte": "https://ge.globo.com/blogs/completando-a-jogada/post/2024/12/02/botafogo-supera-adversidades-e-conquista-titulo-de-campeao-da-libertadores-2024.ghtml"
+  },
+  {
+    "id": "botafogo-libertadores-2024-2",
+    "evento": "botafogo-libertadores-2024",
+    "divisao": "teste",
+    "texto": "Na decisão da competição sul-americana, o clube alvinegro do Rio de Janeiro venceu apesar de jogar com inferioridade numérica.",
+    "fonte": "https://ge.globo.com/blogs/completando-a-jogada/post/2024/12/02/botafogo-supera-adversidades-e-conquista-titulo-de-campeao-da-libertadores-2024.ghtml"
+  },
+  {
+    "id": "flamengo-libertadores-2019-1",
+    "evento": "flamengo-libertadores-2019",
+    "divisao": "teste",
+    "texto": "Gabigol marcou duas vezes contra o River Plate e deu ao Flamengo a vitória por 2 a 1 na final da Libertadores de 2019.",
+    "fonte": "https://ge.globo.com/futebol/times/flamengo/noticia/heroi-do-titulo-gabigol-celebra-titulo-da-libertadores-com-torcida-do-flamengo-em-lima.ghtml"
+  },
+  {
+    "id": "flamengo-libertadores-2019-2",
+    "evento": "flamengo-libertadores-2019",
+    "divisao": "teste",
+    "texto": "O rubro-negro carioca reverteu o resultado na decisão continental realizada em Lima, no Peru, com gols do atacante no trecho final.",
+    "fonte": "https://ge.globo.com/futebol/times/flamengo/noticia/heroi-do-titulo-gabigol-celebra-titulo-da-libertadores-com-torcida-do-flamengo-em-lima.ghtml"
+  },
+  {
+    "id": "oscar-agente-secreto-2026-1",
+    "evento": "oscar-agente-secreto-2026",
+    "divisao": "teste",
+    "texto": "O Agente Secreto, longa de Kleber Mendonça Filho, não venceu a categoria de filme internacional no Oscar de 2026.",
+    "fonte": "https://gshow.globo.com/cultura-pop/filmes/oscar/2026/noticia/oscarr-2026-o-agente-secreto-perde-o-premio-de-melhor-filme-internacional.ghtml"
+  },
+  {
+    "id": "oscar-agente-secreto-2026-2",
+    "evento": "oscar-agente-secreto-2026",
+    "divisao": "teste",
+    "texto": "A produção pernambucana estrelada por Wagner Moura disputou a estatueta internacional na cerimônia da Academia em Los Angeles, mas não foi premiada.",
+    "fonte": "https://gshow.globo.com/cultura-pop/filmes/oscar/2026/noticia/oscarr-2026-o-agente-secreto-perde-o-premio-de-melhor-filme-internacional.ghtml"
+  },
+  {
+    "id": "critics-choice-ainda-estou-aqui-2025-1",
+    "evento": "critics-choice-ainda-estou-aqui-2025",
+    "divisao": "teste",
+    "texto": "Ainda Estou Aqui não recebeu o prêmio de cinema internacional no Critics Choice Awards, cuja vitória ficou com Emilia Pérez.",
+    "fonte": "https://gshow.globo.com/cultura-pop/filmes/noticia/ainda-estou-aqui-nao-leva-critics-choice-awards-e-premio-fica-com-emilia-perez.ghtml"
+  },
+  {
+    "id": "critics-choice-ainda-estou-aqui-2025-2",
+    "evento": "critics-choice-ainda-estou-aqui-2025",
+    "divisao": "teste",
+    "texto": "A produção protagonizada por Fernanda Torres participou da premiação cinematográfica norte-americana Critics Choice, saindo sem o troféu em 2025.",
+    "fonte": "https://gshow.globo.com/cultura-pop/filmes/noticia/ainda-estou-aqui-nao-leva-critics-choice-awards-e-premio-fica-com-emilia-perez.ghtml"
+  },
+  {
+    "id": "terremoto-haiti-2010-1",
+    "evento": "terremoto-haiti-2010",
+    "divisao": "teste",
+    "texto": "Um forte tremor de terra atingiu o Haiti em janeiro de 2010, causando colapsos em edifícios da capital.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/terremoto-no-haiti/noticia/terremoto-no-haiti.ghtml"
+  },
+  {
+    "id": "terremoto-haiti-2010-2",
+    "evento": "terremoto-haiti-2010",
+    "divisao": "teste",
+    "texto": "Os telejornais noticiaram o terremoto no país caribenho e os desabamentos que afetaram instituições como o palácio presidencial e um hospital.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/terremoto-no-haiti/noticia/terremoto-no-haiti.ghtml"
+  },
+  {
+    "id": "eleicao-presidencial-brasil-2002-1",
+    "evento": "eleicao-presidencial-brasil-2002",
+    "divisao": "teste",
+    "texto": "Na cobertura da eleição presidencial de 2002, o Jornal Nacional entrevistou os principais candidatos ao vivo no próprio estúdio.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-nacional/reportagens-e-entrevistas/noticia/eleicoes-presidenciais-de-2002.ghtml"
+  },
+  {
+    "id": "eleicao-presidencial-brasil-2002-2",
+    "evento": "eleicao-presidencial-brasil-2002",
+    "divisao": "teste",
+    "texto": "O formato eleitoral daquele ano levou o debate de propostas ao telejornal noturno, que passou a receber os concorrentes à Presidência em sua bancada.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-nacional/reportagens-e-entrevistas/noticia/eleicoes-presidenciais-de-2002.ghtml"
+  },
+  {
+    "id": "bem-amado-tv-cores-1973-1",
+    "evento": "bem-amado-tv-cores-1973",
+    "divisao": "teste",
+    "texto": "O Bem-Amado, exibida em 1973, inaugurou a transmissão em cores de novelas brasileiras, exigindo adaptação da produção televisiva.",
+    "fonte": "https://memoriaglobo.globo.com/entretenimento/novelas/o-bem-amado/noticia/bastidores.ghtml"
+  },
+  {
+    "id": "bem-amado-tv-cores-1973-2",
+    "evento": "bem-amado-tv-cores-1973",
+    "divisao": "teste",
+    "texto": "A equipe técnica da novela estrelada por Paulo Gracindo precisou lidar com novos equipamentos e formas de trabalhar na teledramaturgia colorida.",
+    "fonte": "https://memoriaglobo.globo.com/entretenimento/novelas/o-bem-amado/noticia/bastidores.ghtml"
+  }
+]
