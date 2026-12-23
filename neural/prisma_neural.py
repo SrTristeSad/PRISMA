@@ -69,7 +69,7 @@ def train(articles, pairs, max_features=512):
                                       lowercase=True, max_features=2048, dtype=np.float32)
     char_x = char_vectorizer.fit_transform([a['texto'] for a in articles])
     char_sim = cosine_similarity(char_x)
-    bundle = {'version': 5, 'vectorizer': vectorizer, 'char_vectorizer': char_vectorizer,
+    bundle = {'version': 6, 'vectorizer': vectorizer, 'char_vectorizer': char_vectorizer,
               'explorer': explorer, 'verifier': None}
     if pairs:
         by_id = {a['id']: i for i, a in enumerate(articles)}
@@ -123,7 +123,14 @@ def suggest(bundle, articles, top_k=3):
     if bundle.get('version', 1) >= 5:
         char_similarity = cosine_similarity(char_vectors)
         ranking = 0.2 * similarity + 0.5 * lexical_similarity + 0.3 * char_similarity
+        if bundle.get('version', 1) >= 6:
+            years = [set(re.findall(r'\b(?:19|20)\d{2}\b', a['texto'])) for a in articles]
+            for i, year_i in enumerate(years):
+                for j, year_j in enumerate(years):
+                    if year_i and year_j and year_i.isdisjoint(year_j):
+                        ranking[i, j] *= 0.8
     records = []
+    pending_features, pending_indices = [], []
     for i, article in enumerate(articles):
         if not recognized[i]:
             records.append({'origem': article['id'], 'candidata': None,
@@ -148,12 +155,21 @@ def suggest(bundle, articles, top_k=3):
                 features = pair_features(embeddings[i], embeddings[j], dense_vectors[i], dense_vectors[j])
             else:
                 features = pair_features(embeddings[i], embeddings[j])
-            score = None if verifier is None else float(verifier.predict_proba(features.reshape(1, -1))[0, 1])
+            has_year_conflict = bundle.get('version', 1) >= 6 and bool(years[i] and years[j] and years[i].isdisjoint(years[j]))
             records.append({'origem': article['id'], 'candidata': articles[j]['id'],
                             'semelhanca_exploradora': round(float(similarity[i, j]), 4),
                             'pontuacao_busca': round(float(ranking[i, j]), 4),
-                            'pontuacao_verificadora': None if score is None else round(score, 4),
+                            'pontuacao_verificadora': None,
+                            'aviso': 'anos distintos; verificar o contexto' if has_year_conflict else None,
                             'situacao': 'revisão humana necessária'})
+            if verifier is not None:
+                pending_features.append(features)
+                pending_indices.append(len(records) - 1)
+    # Avaliar os pares de uma vez evita uma chamada do classificador por comparação.
+    if pending_features:
+        scores = bundle['verifier'].predict_proba(np.asarray(pending_features))[:, 1]
+        for index, score in zip(pending_indices, scores):
+            records[index]['pontuacao_verificadora'] = round(float(score), 4)
     return records
 
 
