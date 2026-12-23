@@ -14,7 +14,7 @@ from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urlsplit, urlunsplit, quote
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.robotparser import RobotFileParser
 from xml.etree import ElementTree as ET
@@ -37,7 +37,7 @@ def public_url(url):
     p = urlsplit(url)
     if p.scheme != "https" or p.netloc not in VEHICLES or not p.path:
         raise ValueError("URL fora da lista de veículos HTTPS")
-    return urlunsplit((p.scheme,p.netloc,p.path,p.query,""))
+    return urlunsplit((p.scheme,p.netloc,quote(p.path,safe="/%:@!$&'()*+,;=-._~"),quote(p.query,safe="/?%:@!$&'()*+,;=-._~"),""))
 
 
 def article_url(url):
