@@ -13,6 +13,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.neural_network import MLPClassifier, MLPRegressor
 
 SEED = 42
+STOPWORDS_PT = frozenset('a ao aos as com da das de do dos e em entre na nas no nos o os para pela pelo por que se um uma'.split())
 
 
 def load_articles(path):
@@ -55,13 +56,14 @@ def encode(bundle, articles):
 
 def train(articles, pairs, max_features=512):
     vectorizer = TfidfVectorizer(lowercase=True, strip_accents='unicode', max_features=max_features,
+                                 stop_words=list(STOPWORDS_PT),
                                  token_pattern=r'(?u)\b\w\w+\b')
     x = vectorizer.fit_transform([a['texto'] for a in articles]).toarray()
     # Autoencoder aprende a reconstruir vetores TF-IDF a partir da camada de 50 neurônios.
     explorer = MLPRegressor(hidden_layer_sizes=(50,), activation='relu', max_iter=400,
                             random_state=SEED, early_stopping=False)
     explorer.fit(x, x)
-    bundle = {'version': 3, 'vectorizer': vectorizer, 'explorer': explorer, 'verifier': None}
+    bundle = {'version': 4, 'vectorizer': vectorizer, 'explorer': explorer, 'verifier': None}
     if pairs:
         by_id = {a['id']: i for i, a in enumerate(articles)}
         embeddings = encode(bundle, articles)
@@ -81,8 +83,8 @@ def train(articles, pairs, max_features=512):
             labels.append(int(label))
         if set(labels) != {0, 1}:
             raise ValueError('A verificadora precisa de exemplos relacionados e não relacionados.')
-        verifier = MLPClassifier(hidden_layer_sizes=(50,), activation='relu', max_iter=500,
-                                 random_state=SEED)
+        verifier = MLPClassifier(hidden_layer_sizes=(50,), activation='relu', max_iter=1000,
+                                 alpha=0.01, random_state=SEED)
         # Equilibrar as classes impede que muitos pares negativos dominem o treino.
         positive = np.flatnonzero(np.asarray(labels) == 1)
         negative = np.flatnonzero(np.asarray(labels) == 0)
@@ -96,6 +98,9 @@ def train(articles, pairs, max_features=512):
 def suggest(bundle, articles, top_k=3):
     vectors = bundle['vectorizer'].transform([a['texto'] for a in articles])
     recognized = np.asarray(vectors.getnnz(axis=1)).ravel() > 0
+    if bundle.get('version', 1) >= 4:
+        # Uma única palavra reconhecida não basta para estabelecer contexto.
+        recognized = np.asarray(vectors.getnnz(axis=1)).ravel() >= 2
     embeddings = encode(bundle, articles)
     dense_vectors = vectors.toarray()
     similarity = cosine_similarity(embeddings)
@@ -107,7 +112,7 @@ def suggest(bundle, articles, top_k=3):
         if not recognized[i]:
             records.append({'origem': article['id'], 'candidata': None,
                             'semelhanca_exploradora': None, 'pontuacao_verificadora': None,
-                            'situacao': 'vocabulário desconhecido; revisão humana necessária'})
+                            'situacao': 'vocabulário insuficiente; revisão humana necessária'})
             continue
         candidates = sorted((j for j in range(len(articles)) if j != i and recognized[j]),
                             key=lambda j: (-ranking[i, j], articles[j]['id']))[:top_k]
