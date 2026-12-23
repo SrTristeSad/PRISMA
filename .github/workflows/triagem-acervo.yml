@@ -1,9 +1,6 @@
 name: Triagem neural do acervo V13
 
 on:
-  push:
-    paths:
-      - '.github/workflows/triagem-acervo.yml'
   workflow_dispatch:
     inputs:
       enriquecer:
