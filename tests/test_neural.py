@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'neural'))
-from prisma_neural import load_articles, suggest, train, pair_features
+from prisma_neural import load_articles, suggest, train, pair_features, raw_word_overlap
 import numpy as np
 
 
@@ -21,7 +21,7 @@ class NeuralTests(unittest.TestCase):
         model = train(self.articles, self.pairs)
         self.assertEqual(model['explorer'].hidden_layer_sizes, (50,))
         self.assertEqual(model['verifier'].hidden_layer_sizes, (50,))
-        self.assertEqual(model['version'], 6)
+        self.assertEqual(model['version'], 7)
         self.assertIn('char_vectorizer', model)
         result = suggest(model, self.articles, 1)
         self.assertEqual(len(result), 4)
@@ -70,6 +70,24 @@ class VocabularyTests(unittest.TestCase):
                                  {'id': 'b', 'texto': 'hospital' }], 1)
         self.assertTrue(all(row['candidata'] is None for row in result))
 
+    def test_raw_word_overlap_normalizes_accents_and_unknown_words(self):
+        self.assertEqual(raw_word_overlap('São prevenção', 'sao prevencao'), 1.0)
+        self.assertEqual(raw_word_overlap('xilofone', 'plutônio'), 0.0)
+        self.assertEqual(raw_word_overlap('de um', 'de um'), 0.0)
+        self.assertEqual(raw_word_overlap('hospital quasar', 'hospital quasar leitos'), 2 / 3)
+
+    def test_shared_novel_words_allow_a_warned_suggestion(self):
+        articles = load_articles(ROOT / 'neural/exemplo_noticias.json')
+        model = train(articles, [])
+        query = [{'id': 'a', 'texto': 'hospital quasar nebulosa'},
+                 {'id': 'b', 'texto': 'quasar nebulosa hospitalar'},
+                 {'id': 'c', 'texto': 'safra arroz alimentos'}]
+        result = suggest(model, query, 2)
+        row = next(r for r in result if r['origem'] == 'b')
+        self.assertEqual(row['candidata'], 'a')
+        self.assertIn('vocabulário limitado', row['aviso'])
+        self.assertIsNone(row['pontuacao_verificadora'])
+
     def test_pair_features_are_symmetric(self):
         a, b = np.array([0.1, 0.3]), np.array([0.4, 0.2])
         x, y = np.array([1., 0., 0.]), np.array([0.6, 0.8, 0.])
@@ -80,6 +98,9 @@ class VocabularyTests(unittest.TestCase):
         self.assertEqual(pair_features(a, b, x, y, 'evento 2019', 'data ausente')[-1], 0.0)
         np.testing.assert_allclose(pair_features(a, b, x, y, 'evento 2019', 'evento 2013', .3),
                                    pair_features(b, a, y, x, 'evento 2013', 'evento 2019', .3))
+
+        np.testing.assert_allclose(pair_features(a, b, x, y, 'evento 2019', 'evento 2013', .3, .2),
+                                   pair_features(b, a, y, x, 'evento 2013', 'evento 2019', .3, .2))
 
     def test_real_events_do_not_leak_between_splits(self):
         data = json.loads((ROOT / 'neural/amostra_real.json').read_text(encoding='utf-8'))
