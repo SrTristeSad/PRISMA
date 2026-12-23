@@ -11,7 +11,8 @@ def training_data(additional=None):
         return training
     extra = load_articles(additional)
     independent = load_articles(ROOT / 'amostra_independente.json')
-    reserved = samples + independent
+    fresh = load_articles(ROOT / 'amostra_independente_v12.json')
+    reserved = samples + independent + fresh
     if any(a.get('divisao') != 'treino' or not a.get('evento') or not a.get('fonte') or not a.get('setor') for a in extra):
         raise ValueError('A ampliação deve conter apenas registros de treino com evento, setor e fonte.')
     for key in ('id', 'evento', 'fonte'):
