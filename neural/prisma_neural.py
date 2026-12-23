@@ -28,8 +28,15 @@ def load_articles(path):
     return data
 
 
-def pair_features(a, b):
-    return np.concatenate((np.abs(a - b), a * b))
+def pair_features(a, b, text_a=None, text_b=None):
+    features = np.concatenate((np.abs(a - b), a * b))
+    if text_a is None or text_b is None:
+        return features  # modelos versão 1
+    lexical_cosine = float(text_a @ text_b)
+    active_a, active_b = text_a > 0, text_b > 0
+    union = np.count_nonzero(active_a | active_b)
+    overlap = np.count_nonzero(active_a & active_b) / union if union else 0.0
+    return np.concatenate((features, [lexical_cosine, overlap]))
 
 
 def encode(bundle, articles):
@@ -46,7 +53,7 @@ def train(articles, pairs, max_features=512):
     explorer = MLPRegressor(hidden_layer_sizes=(50,), activation='relu', max_iter=400,
                             random_state=SEED, early_stopping=False)
     explorer.fit(x, x)
-    bundle = {'version': 1, 'vectorizer': vectorizer, 'explorer': explorer, 'verifier': None}
+    bundle = {'version': 2, 'vectorizer': vectorizer, 'explorer': explorer, 'verifier': None}
     if pairs:
         by_id = {a['id']: i for i, a in enumerate(articles)}
         embeddings = encode(bundle, articles)
@@ -60,13 +67,19 @@ def train(articles, pairs, max_features=512):
             if key in seen:
                 raise ValueError('Par repetido: ' + ', '.join(key))
             seen.add(key)
-            features.append(pair_features(embeddings[by_id[left]], embeddings[by_id[right]]))
+            i, j = by_id[left], by_id[right]
+            features.append(pair_features(embeddings[i], embeddings[j], x[i], x[j]))
             labels.append(int(label))
         if set(labels) != {0, 1}:
             raise ValueError('A verificadora precisa de exemplos relacionados e não relacionados.')
         verifier = MLPClassifier(hidden_layer_sizes=(50,), activation='relu', max_iter=500,
                                  random_state=SEED)
-        verifier.fit(np.asarray(features), labels)
+        # Equilibrar as classes impede que muitos pares negativos dominem o treino.
+        positive = np.flatnonzero(np.asarray(labels) == 1)
+        negative = np.flatnonzero(np.asarray(labels) == 0)
+        size = max(len(positive), len(negative))
+        chosen = np.concatenate((np.resize(positive, size), np.resize(negative, size)))
+        verifier.fit(np.asarray(features)[chosen], np.asarray(labels)[chosen])
         bundle['verifier'] = verifier
     return bundle
 
@@ -75,6 +88,7 @@ def suggest(bundle, articles, top_k=3):
     vectors = bundle['vectorizer'].transform([a['texto'] for a in articles])
     recognized = np.asarray(vectors.getnnz(axis=1)).ravel() > 0
     embeddings = encode(bundle, articles)
+    dense_vectors = vectors.toarray()
     similarity = cosine_similarity(embeddings)
     records = []
     for i, article in enumerate(articles):
@@ -91,8 +105,11 @@ def suggest(bundle, articles, top_k=3):
                             'situacao': 'sem candidata com vocabulário reconhecido'})
         for j in candidates:
             verifier = bundle['verifier']
-            score = None if verifier is None else float(verifier.predict_proba(
-                pair_features(embeddings[i], embeddings[j]).reshape(1, -1))[0, 1])
+            if bundle.get('version', 1) >= 2:
+                features = pair_features(embeddings[i], embeddings[j], dense_vectors[i], dense_vectors[j])
+            else:
+                features = pair_features(embeddings[i], embeddings[j])
+            score = None if verifier is None else float(verifier.predict_proba(features.reshape(1, -1))[0, 1])
             records.append({'origem': article['id'], 'candidata': articles[j]['id'],
                             'semelhanca_exploradora': round(float(similarity[i, j]), 4),
                             'pontuacao_verificadora': None if score is None else round(score, 4),
