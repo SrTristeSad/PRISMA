@@ -702,5 +702,245 @@
     "setor": "tecnologia",
     "texto": "O noticiário nacional começou com quinze minutos de duração, organizado em blocos de informações locais, nacionais e internacionais.",
     "fonte": "https://memoriaglobo.globo.com/google/amp/exclusivo-memoria-globo/projetos-especiais/g5-emissoras-da-globo/noticia/g5-a-globo-em-sao-paulo.ghtml"
+  },
+  {
+    "id": "sao-paulo-libertadores-2005-1",
+    "evento": "sao-paulo-libertadores-2005",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "O São Paulo ganhou a Libertadores de 2005 derrotando o Athletico por quatro gols no Morumbi na partida decisiva.",
+    "fonte": "https://ge.globo.com/blogs/peron-na-arquibancada/post/2021/01/29/jogo-rapido-libertadores.ghtml"
+  },
+  {
+    "id": "sao-paulo-libertadores-2005-2",
+    "evento": "sao-paulo-libertadores-2005",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "Na primeira final brasileira do torneio continental, o Tricolor paulista ficou com a taça após empatar a ida e vencer o clube paranaense em casa.",
+    "fonte": "https://ge.globo.com/blogs/peron-na-arquibancada/post/2021/01/29/jogo-rapido-libertadores.ghtml"
+  },
+  {
+    "id": "santos-libertadores-2011-1",
+    "evento": "santos-libertadores-2011",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "O Santos conquistou a Libertadores de 2011 ao bater o Peñarol por 2 a 1 no Pacaembu.",
+    "fonte": "https://ge.globo.com/jogo/libertadores-2011/22-06-2011/santos-penarol.html"
+  },
+  {
+    "id": "santos-libertadores-2011-2",
+    "evento": "santos-libertadores-2011",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "Neymar abriu o placar da decisão contra os uruguaios e o clube da Vila Belmiro voltou a levantar a taça sul-americana.",
+    "fonte": "https://ge.globo.com/jogo/libertadores-2011/22-06-2011/santos-penarol.html"
+  },
+  {
+    "id": "canoagem-brasileiro-2021-1",
+    "evento": "canoagem-brasileiro-2021",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "Isaquias Queiroz venceu o campeonato nacional de canoagem na prova C1 de mil metros em Cascavel.",
+    "fonte": "https://ge.globo.com/canoagem/noticia/isaquias-queiroz-do-flamengo-e-campeao-brasileiro-de-canoagem.ghtml"
+  },
+  {
+    "id": "canoagem-brasileiro-2021-2",
+    "evento": "canoagem-brasileiro-2021",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "Depois do ouro olímpico em Tóquio, o canoísta que representa o Flamengo foi campeão brasileiro no Paraná.",
+    "fonte": "https://ge.globo.com/canoagem/noticia/isaquias-queiroz-do-flamengo-e-campeao-brasileiro-de-canoagem.ghtml"
+  },
+  {
+    "id": "ana-marcela-toquio-2021-1",
+    "evento": "ana-marcela-toquio-2021",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "Ana Marcela Cunha conquistou o ouro na maratona aquática de dez quilômetros nos Jogos de Tóquio.",
+    "fonte": "https://ge.globo.com/google/amp/olimpiadas/noticia/ana-marcela-cunha-e-campea-olimpica-na-maratona-aquatica-em-toquio.ghtml"
+  },
+  {
+    "id": "ana-marcela-toquio-2021-2",
+    "evento": "ana-marcela-toquio-2021",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "A nadadora baiana chegou em primeiro na prova de águas abertas no parque marinho de Odaiba em 2021.",
+    "fonte": "https://ge.globo.com/google/amp/olimpiadas/noticia/ana-marcela-cunha-e-campea-olimpica-na-maratona-aquatica-em-toquio.ghtml"
+  },
+  {
+    "id": "caio-marcha-paris-2024-1",
+    "evento": "caio-marcha-paris-2024",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "Caio Bonfim conquistou a prata na marcha atlética dos Jogos de Paris em 2024.",
+    "fonte": "https://ge.globo.com/olimpiadas/noticia/2024/08/01/medalhista-na-marcha-caio-bonfim-conta-que-quase-foi-lateral-esquerdo-joguei-ate-os-16-anos.ghtml"
+  },
+  {
+    "id": "caio-marcha-paris-2024-2",
+    "evento": "caio-marcha-paris-2024",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "O atleta de Sobradinho alcançou o primeiro pódio olímpico brasileiro na modalidade de marcha.",
+    "fonte": "https://ge.globo.com/olimpiadas/noticia/2024/08/01/medalhista-na-marcha-caio-bonfim-conta-que-quase-foi-lateral-esquerdo-joguei-ate-os-16-anos.ghtml"
+  },
+  {
+    "id": "surfe-paris-2024-1",
+    "evento": "surfe-paris-2024",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "Tatiana Weston-Webb ficou com a prata e Gabriel Medina ganhou bronze no surfe dos Jogos de 2024.",
+    "fonte": "https://ge.globo.com/olimpiadas/ao-vivo/olimpiadas-2024-ao-vivo-finais-do-surfe-no-dia-0508.ghtml"
+  },
+  {
+    "id": "surfe-paris-2024-2",
+    "evento": "surfe-paris-2024",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "Em Teahupoo, a surfista brasileira perdeu a final para Caroline Marks enquanto Medina venceu a disputa do terceiro lugar.",
+    "fonte": "https://ge.globo.com/olimpiadas/ao-vivo/olimpiadas-2024-ao-vivo-finais-do-surfe-no-dia-0508.ghtml"
+  },
+  {
+    "id": "oscar-oppenheimer-2024-1",
+    "evento": "oscar-oppenheimer-2024",
+    "divisao": "treino",
+    "setor": "cultura",
+    "texto": "O filme Oppenheimer recebeu sete prêmios na cerimônia do Oscar de 2024, incluindo melhor filme.",
+    "fonte": "https://gshow.globo.com/cultura-pop/filmes/noticia/oscar-2024-lista-de-vencedores.ghtml"
+  },
+  {
+    "id": "oscar-oppenheimer-2024-2",
+    "evento": "oscar-oppenheimer-2024",
+    "divisao": "treino",
+    "setor": "cultura",
+    "texto": "A produção de Christopher Nolan liderou a premiação da Academia, com estatuetas também para Cillian Murphy e Robert Downey Jr.",
+    "fonte": "https://gshow.globo.com/cultura-pop/filmes/noticia/oscar-2024-lista-de-vencedores.ghtml"
+  },
+  {
+    "id": "louis-brown-1978-1",
+    "evento": "louis-brown-1978",
+    "divisao": "treino",
+    "setor": "saude",
+    "texto": "Louise Brown nasceu na Inglaterra em 1978 após tratamento de fertilização in vitro.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/primeiro-bebe-de-proveta/noticia/primeiro-bebe-de-proveta.ghtml"
+  },
+  {
+    "id": "louis-brown-1978-2",
+    "evento": "louis-brown-1978",
+    "divisao": "treino",
+    "setor": "saude",
+    "texto": "O primeiro bebê concebido por técnica de reprodução assistida nasceu em Oldham graças ao trabalho de Steptoe e Edwards.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/primeiro-bebe-de-proveta/noticia/primeiro-bebe-de-proveta.ghtml"
+  },
+  {
+    "id": "aids-primeira-reportagem-1983-1",
+    "evento": "aids-primeira-reportagem-1983",
+    "divisao": "treino",
+    "setor": "saude",
+    "texto": "O Fantástico exibiu em março de 1983 sua primeira reportagem sobre a Aids.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/descoberta-e-desdobramentos-da-aids/noticia/descoberta-e-desdobramentos-da-aids.ghtml"
+  },
+  {
+    "id": "aids-primeira-reportagem-1983-2",
+    "evento": "aids-primeira-reportagem-1983",
+    "divisao": "treino",
+    "setor": "saude",
+    "texto": "Hélio Costa apresentou aos brasileiros informações vindas dos Estados Unidos sobre a síndrome então pouco conhecida.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/descoberta-e-desdobramentos-da-aids/noticia/descoberta-e-desdobramentos-da-aids.ghtml"
+  },
+  {
+    "id": "enchentes-sc-2008-1",
+    "evento": "enchentes-sc-2008",
+    "divisao": "treino",
+    "setor": "ambiente",
+    "texto": "Em novembro de 2008, chuvas intensas em Santa Catarina causaram enchentes e deslizamentos.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-nacional/reportagens-e-entrevistas/noticia/enchentes-em-santa-catarina.ghtml"
+  },
+  {
+    "id": "enchentes-sc-2008-2",
+    "evento": "enchentes-sc-2008",
+    "divisao": "treino",
+    "setor": "ambiente",
+    "texto": "O Jornal Nacional acompanhou as equipes de resgate e transmitiu de Blumenau durante as inundações catarinenses.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-nacional/reportagens-e-entrevistas/noticia/enchentes-em-santa-catarina.ghtml"
+  },
+  {
+    "id": "greve-abc-1978-1",
+    "evento": "greve-abc-1978",
+    "divisao": "treino",
+    "setor": "economia",
+    "texto": "Metalúrgicos do ABC paulista iniciaram uma greve em 1978 que teve cobertura jornalística sob restrições.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-nacional/reportagens-e-entrevistas/noticia/greves-no-abc.ghtml"
+  },
+  {
+    "id": "greve-abc-1978-2",
+    "evento": "greve-abc-1978",
+    "divisao": "treino",
+    "setor": "economia",
+    "texto": "A mobilização dos trabalhadores industriais na Grande São Paulo marcou o início de uma sequência de paralisações no fim dos anos setenta.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-nacional/reportagens-e-entrevistas/noticia/greves-no-abc.ghtml"
+  },
+  {
+    "id": "presidencial-brasil-1994-1",
+    "evento": "presidencial-brasil-1994",
+    "divisao": "treino",
+    "setor": "politica",
+    "texto": "Fernando Henrique Cardoso venceu a eleição presidencial brasileira de outubro de 1994.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/eleicoes-presidenciais-1994/noticia/eleicoes-presidenciais-1994.ghtml"
+  },
+  {
+    "id": "presidencial-brasil-1994-2",
+    "evento": "presidencial-brasil-1994",
+    "divisao": "treino",
+    "setor": "politica",
+    "texto": "O candidato do PSDB e ex-ministro da Fazenda foi escolhido presidente na disputa eleitoral em que concorreram Lula e outros seis candidatos.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/eleicoes-presidenciais-1994/noticia/eleicoes-presidenciais-1994.ghtml"
+  },
+  {
+    "id": "presidencial-eua-2016-1",
+    "evento": "presidencial-eua-2016",
+    "divisao": "treino",
+    "setor": "internacional",
+    "texto": "Donald Trump conquistou a presidência dos Estados Unidos em novembro de 2016 ao superar Hillary Clinton no Colégio Eleitoral.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/eleicoes-americanas-2016/noticia/eleicoes-americanas-2016.ghtml"
+  },
+  {
+    "id": "presidencial-eua-2016-2",
+    "evento": "presidencial-eua-2016",
+    "divisao": "treino",
+    "setor": "internacional",
+    "texto": "Embora a democrata tivesse mais votos populares, o republicano ganhou a disputa pela Casa Branca graças aos resultados estaduais.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/eleicoes-americanas-2016/noticia/eleicoes-americanas-2016.ghtml"
+  },
+  {
+    "id": "greve-csn-1984-1",
+    "evento": "greve-csn-1984",
+    "divisao": "treino",
+    "setor": "economia",
+    "texto": "Empregados da Companhia Siderúrgica Nacional realizaram sua primeira greve geral em 1984.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-hoje/coberturas/noticia/greve-geral-da-csn.ghtml"
+  },
+  {
+    "id": "greve-csn-1984-2",
+    "evento": "greve-csn-1984",
+    "divisao": "treino",
+    "setor": "economia",
+    "texto": "A mobilização na siderúrgica incluiu dezenas de reivindicações, entre elas igualar salários aos dos funcionários da Cosipa.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-hoje/coberturas/noticia/greve-geral-da-csn.ghtml"
+  },
+  {
+    "id": "jegue-livro-2008-1",
+    "evento": "jegue-livro-2008",
+    "divisao": "treino",
+    "setor": "educacao",
+    "texto": "Uma reportagem de março de 2008 mostrou o projeto Jegue Livro no Maranhão levando livros a comunidades rurais.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-nacional/series/noticia/educacao-no-brasil.ghtml"
+  },
+  {
+    "id": "jegue-livro-2008-2",
+    "evento": "jegue-livro-2008",
+    "divisao": "treino",
+    "setor": "educacao",
+    "texto": "A série do Jornal Nacional sobre educação apresentou uma biblioteca itinerante que transportava cestas de leitura no lombo de um animal.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-nacional/series/noticia/educacao-no-brasil.ghtml"
   }
 ]
