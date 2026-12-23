@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'neural'))
 from prisma_neural import load_articles, suggest, train, pair_features, raw_word_overlap, compact_pair_features, encode, verification_priority
 import numpy as np
+from dados_treino import training_data
+from itertools import combinations
 
 
 class NeuralTests(unittest.TestCase):
@@ -21,7 +23,7 @@ class NeuralTests(unittest.TestCase):
         model = train(self.articles, self.pairs)
         self.assertEqual(model['explorer'].hidden_layer_sizes, (50,))
         self.assertEqual(model['verifier'].hidden_layer_sizes, (50,))
-        self.assertEqual(model['version'], 10)
+        self.assertEqual(model['version'], 11)
         self.assertIn('char_vectorizer', model)
         self.assertEqual(model['verifier'].n_features_in_, 10)
         result = suggest(model, self.articles, 1)
@@ -138,6 +140,23 @@ class VocabularyTests(unittest.TestCase):
 
         np.testing.assert_allclose(pair_features(a, b, x, y, 'evento 2019', 'evento 2013', .3, .2),
                                    pair_features(b, a, y, x, 'evento 2013', 'evento 2019', .3, .2))
+
+    def test_extended_training_is_disjoint_from_both_test_sets(self):
+        training = training_data(ROOT / 'neural/amostra_treino_ampliado.json')
+        self.assertEqual(len(training), 68)
+        self.assertEqual(len({a['evento'] for a in training}), 34)
+        with self.assertRaises(ValueError):
+            training_data(ROOT / 'neural/amostra_independente.json')
+
+    def test_verifier_learns_from_held_out_events(self):
+        training = training_data()[:12]
+        pairs = [{'a': a['id'], 'b': b['id'], 'relacionadas': a['evento'] == b['evento']}
+                 for a, b in combinations(training, 2)]
+        model = train(training, pairs, max_features=128)
+        self.assertEqual(model['verifier_training'], 'acontecimentos separados')
+        self.assertEqual(model['verifier_training_positive'], sum(p['relacionadas'] for p in pairs))
+        self.assertLess(model['verifier_training_pairs'], len(pairs))
+        self.assertEqual(model['verifier'].hidden_layer_sizes, (50,))
 
     def test_independent_sample_does_not_overlap_original(self):
         original = json.loads((ROOT / 'neural/amostra_real.json').read_text(encoding='utf-8'))
