@@ -1,0 +1,6 @@
+/* Registros puramente ilustrativos: não se referem a notícias reais. */
+window.PRISMA_NOTICIAS = [
+{id:"DEMO-001",titulo:"Exemplo fictício: atendimento hospitalar e distribuição de leitos",setor:"Saúde",veiculo:"Veículo hipotético",data:"2021-06-12",nivel:"E0",tipo:"Demonstração",resumo:"Ficha fictícia utilizada apenas para testar filtros e apresentação. Não representa reportagem publicada.",hipotese:"Investigar se o texto identifica a autoridade responsável pelo serviço.",situacao:"Não investigado",fontes:[]},
+{id:"DEMO-002",titulo:"Exemplo fictício: variação de preços dos alimentos",setor:"Alimentação",veiculo:"Veículo hipotético",data:"2018-03-04",nivel:"E0",tipo:"Demonstração",resumo:"Exemplo sintético para validar a navegação por período e setor.",hipotese:"Verificar referência aos dados de inflação e sazonalidade.",situacao:"Não investigado",fontes:[]},
+{id:"DEMO-003",titulo:"Exemplo fictício: cobertura de decisões judiciais",setor:"Justiça",veiculo:"Veículo hipotético",data:"2026-07-19",nivel:"E0",tipo:"Demonstração",resumo:"Não contém fatos ou acusações relativos a pessoas reais.",hipotese:"Comparar enquadramentos ao longo do tempo.",situacao:"Não investigado",fontes:[]}
+];
