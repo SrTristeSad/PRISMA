@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
-from prisma_neural import train, suggest
+from prisma_neural import train, suggest, STRONG_THRESHOLD
 
 
 def main():
@@ -36,6 +36,8 @@ def main():
     threshold = .5  # referência fixa, sem ajuste ao conjunto de teste
     tp = sum(r['pontuacao_verificadora'] >= threshold for r in positives)
     fp = sum(r['pontuacao_verificadora'] >= threshold for r in negatives)
+    strong_tp = sum(r['pontuacao_verificadora'] >= STRONG_THRESHOLD for r in positives)
+    strong_fp = sum(r['pontuacao_verificadora'] >= STRONG_THRESHOLD for r in negatives)
     vectors = model['vectorizer'].transform([a['texto'] for a in testing])
     sim = cosine_similarity(vectors)
     np.fill_diagonal(sim, -1)
@@ -57,6 +59,10 @@ def main():
                       'falsos_positivos': fp, 'precisao': tp/(tp+fp) if tp+fp else None,
                       'revocacao_condicional': tp/len(positives) if positives else None,
                       'revocacao_sobre_todos_positivos': tp/total_positives if total_positives else None,
+                      'limiar_conservador': STRONG_THRESHOLD,
+                      'vp_conservador': strong_tp, 'fp_conservador': strong_fp,
+                      'precisao_conservadora': strong_tp/(strong_tp+strong_fp) if strong_tp+strong_fp else None,
+                      'revocacao_conservadora': strong_tp/total_positives if total_positives else None,
                       'resultados_top1': top,
                       'observacao': 'Amostra pequena de resumos autorais baseados em fontes reais; pontuação não é probabilidade calibrada.'},
                      ensure_ascii=False, indent=2))
