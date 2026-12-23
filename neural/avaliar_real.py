@@ -1,31 +1,48 @@
 """Avaliação exploratória com acontecimentos separados e pares únicos."""
 import json
 import argparse
+import importlib.util
 import joblib
 from itertools import combinations
 from pathlib import Path
 
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
-from prisma_neural import train, suggest, STRONG_THRESHOLD
+import prisma_neural
 
 
 def main():
     parser = argparse.ArgumentParser(description='Avaliação experimental com fontes documentadas')
     parser.add_argument('--modelo', help='Salvar modelo treinado em caminho local confiável')
+    parser.add_argument('--teste-externo', type=Path, help='JSON independente, somente com textos de teste')
+    parser.add_argument('--referencia', type=Path, help='Módulo Python local confiável de uma versão anterior')
     args = parser.parse_args()
+    implementation = prisma_neural
+    if args.referencia:
+        spec = importlib.util.spec_from_file_location('prisma_reference', args.referencia)
+        implementation = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(implementation)
+    strong_threshold = implementation.STRONG_THRESHOLD
     samples = json.loads((Path(__file__).parent / 'amostra_real.json').read_text(encoding='utf-8'))
     training = [a for a in samples if a['divisao'] == 'treino']
     testing = [a for a in samples if a['divisao'] == 'teste']
+    if args.teste_externo:
+        testing = implementation.load_articles(args.teste_externo)
+        if any(a.get('divisao') != 'teste' or not a.get('evento') for a in testing):
+            parser.error('A amostra externa deve conter somente acontecimentos de teste.')
+        if {a['evento'] for a in samples} & {a['evento'] for a in testing}:
+            parser.error('A amostra externa compartilha acontecimentos com a original.')
+        if {a['id'] for a in samples} & {a['id'] for a in testing}:
+            parser.error('A amostra externa compartilha IDs com a original.')
     assert not {a['evento'] for a in training} & {a['evento'] for a in testing}
     pairs = [{'a': a['id'], 'b': b['id'], 'relacionadas': a['evento'] == b['evento']}
              for a, b in combinations(training, 2)]
-    model = train(training, pairs)
+    model = implementation.train(training, pairs)
     if args.modelo:
         joblib.dump(model, args.modelo)
     events = {a['id']: a['evento'] for a in testing}
-    results = suggest(model, testing, top_k=len(testing)-1)
-    top = suggest(model, testing, top_k=1)
+    results = implementation.suggest(model, testing, top_k=len(testing)-1)
+    top = implementation.suggest(model, testing, top_k=1)
     hits = sum(r['candidata'] is not None and events[r['origem']] == events[r['candidata']] for r in top)
     unique = [r for r in results if r['candidata'] is not None and r['origem'] < r['candidata']]
     abstained = sum(1 for r in results if r['candidata'] is None)
@@ -36,8 +53,8 @@ def main():
     threshold = .5  # referência fixa, sem ajuste ao conjunto de teste
     tp = sum(r['pontuacao_verificadora'] >= threshold for r in positives)
     fp = sum(r['pontuacao_verificadora'] >= threshold for r in negatives)
-    strong_tp = sum(r['pontuacao_verificadora'] >= STRONG_THRESHOLD for r in positives)
-    strong_fp = sum(r['pontuacao_verificadora'] >= STRONG_THRESHOLD for r in negatives)
+    strong_tp = sum(r['pontuacao_verificadora'] >= strong_threshold for r in positives)
+    strong_fp = sum(r['pontuacao_verificadora'] >= strong_threshold for r in negatives)
     vectors = model['vectorizer'].transform([a['texto'] for a in testing])
     sim = cosine_similarity(vectors)
     np.fill_diagonal(sim, -1)
@@ -47,7 +64,8 @@ def main():
             sim[:, i] = -1
     baseline = sum(testing[i]['evento'] == testing[sim[i].argmax()]['evento']
                    for i in range(len(testing)) if testing[i]['id'] in eligible and np.max(sim[i]) >= 0)
-    print(json.dumps({'treino_noticias': len(training), 'treino_eventos': len({a['evento'] for a in training}),
+    print(json.dumps({'versao_modelo': model['version'], 'amostra_teste': args.teste_externo.name if args.teste_externo else 'amostra_real.json',
+                      'treino_noticias': len(training), 'treino_eventos': len({a['evento'] for a in training}),
                       'treino_pares': len(pairs), 'teste_noticias': len(testing),
                       'teste_eventos': len({a['evento'] for a in testing}), 'sem_comparacao': abstained,
                       'acertos_top1_exploradora': hits, 'baseline_tfidf_top1': baseline,
@@ -59,7 +77,7 @@ def main():
                       'falsos_positivos': fp, 'precisao': tp/(tp+fp) if tp+fp else None,
                       'revocacao_condicional': tp/len(positives) if positives else None,
                       'revocacao_sobre_todos_positivos': tp/total_positives if total_positives else None,
-                      'limiar_conservador': STRONG_THRESHOLD,
+                      'limiar_conservador': strong_threshold,
                       'vp_conservador': strong_tp, 'fp_conservador': strong_fp,
                       'precisao_conservadora': strong_tp/(strong_tp+strong_fp) if strong_tp+strong_fp else None,
                       'revocacao_conservadora': strong_tp/total_positives if total_positives else None,
