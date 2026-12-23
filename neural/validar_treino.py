@@ -4,7 +4,7 @@ import json
 from itertools import combinations
 from pathlib import Path
 from sklearn.model_selection import GroupKFold
-from prisma_neural import train, suggest
+from prisma_neural import train, suggest, STRONG_THRESHOLD
 
 
 def main():
@@ -14,7 +14,8 @@ def main():
     data = json.loads((Path(__file__).parent / 'amostra_real.json').read_text(encoding='utf-8'))
     data = [a for a in data if a['divisao'] == 'treino']
     counts = {'textos': 0, 'acertos_top1': 0, 'abstencoes': 0, 'pares_positivos': 0,
-              'verdadeiros_positivos': 0, 'pares_negativos': 0, 'falsos_positivos': 0}
+              'verdadeiros_positivos': 0, 'pares_negativos': 0, 'falsos_positivos': 0,
+              'limiar_conservador': STRONG_THRESHOLD, 'vp_conservador': 0, 'fp_conservador': 0}
     groups = [a['evento'] for a in data]
     for tr, va in GroupKFold(n_splits=args.particoes).split(data, groups=groups):
         training, validation = [data[i] for i in tr], [data[i] for i in va]
@@ -34,8 +35,10 @@ def main():
                 continue
             if events[r['origem']] == events[r['candidata']]:
                 counts['verdadeiros_positivos'] += 1
+                counts['vp_conservador'] += r['pontuacao_verificadora'] >= STRONG_THRESHOLD
             else:
                 counts['falsos_positivos'] += 1
+                counts['fp_conservador'] += r['pontuacao_verificadora'] >= STRONG_THRESHOLD
     counts['observacao'] = f'{args.particoes} partições por acontecimento, somente no treino; pontuação experimental 0,5.'
     print(json.dumps(counts, ensure_ascii=False, indent=2))
 
