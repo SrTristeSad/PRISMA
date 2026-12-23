@@ -100,6 +100,17 @@ def compact_pair_features(a, b, x, y, raw_a, raw_b, char_similarity, version=8):
                      token_overlap(names_a, names_b),
                      float(bool(names_a and names_b and names_a.isdisjoint(names_b))),
                      coverage]
+    if version >= 13:
+        pa, pb = prefix_tokens(words_a), prefix_tokens(words_b)
+        shared_prefix = len(pa & pb)
+        names_a, names_b = name_tokens(raw_a), name_tokens(raw_b)
+        shared_names = len(names_a & names_b)
+        # Cobertura do texto mais curto e quantidade absoluta de âncoras.
+        features += [shared_prefix / max(1, min(len(pa), len(pb))),
+                     shared_prefix / (shared_prefix + 4.0),
+                     shared_names / (shared_names + 1.0),
+                     shared_names / max(1, min(len(names_a), len(names_b))),
+                     float(same_year) * content_overlap]
     return np.array(features)
 
 
@@ -167,7 +178,7 @@ def held_out_pair_features(articles, pairs, max_features):
                 continue
             i, j = by_id[pair['a']], by_id[pair['b']]
             features.append(compact_pair_features(emb[i], emb[j], x[i], x[j],
-                                                  texts[i], texts[j], char_sim[i, j], version=12))
+                                                  texts[i], texts[j], char_sim[i, j], version=13))
             labels.append(int(pair['relacionadas']))
     return features, labels
 
@@ -183,12 +194,22 @@ def train(articles, pairs, max_features=1024):
     # Reconstruir também entradas mascaradas reduz a dependência de palavras isoladas.
     rng = np.random.default_rng(SEED)
     corrupted = [x * (rng.random(x.shape) >= 0.15) for _ in range(3)]
-    explorer.fit(np.vstack([x, *corrupted]), np.tile(x, (4, 1)))
+    # Reforço semântico: versões autorais do mesmo acontecimento partilham
+    # um alvo de reconstrução suavizado. Nunca consultar textos externos.
+    event_indices = {}
+    for i, item in enumerate(articles):
+        if item.get('evento'):
+            event_indices.setdefault(item['evento'], []).append(i)
+    target = x.copy()
+    for indices in event_indices.values():
+        if len(indices) > 1:
+            target[indices] = .9 * x[indices] + .1 * x[indices].mean(axis=0)
+    explorer.fit(np.vstack([x, *corrupted]), np.tile(target, (4, 1)))
     char_vectorizer = TfidfVectorizer(analyzer='char', ngram_range=(3, 5), strip_accents='unicode',
                                       lowercase=True, max_features=4096, dtype=np.float32)
     char_x = char_vectorizer.fit_transform([a['texto'] for a in articles])
     char_sim = cosine_similarity(char_x)
-    bundle = {'version': 12, 'vectorizer': vectorizer, 'char_vectorizer': char_vectorizer,
+    bundle = {'version': 13, 'vectorizer': vectorizer, 'char_vectorizer': char_vectorizer,
               'explorer': explorer, 'verifier': None}
     if pairs:
         by_id = {a['id']: i for i, a in enumerate(articles)}
@@ -205,12 +226,13 @@ def train(articles, pairs, max_features=1024):
             seen.add(key)
             i, j = by_id[left], by_id[right]
             features.append(compact_pair_features(embeddings[i], embeddings[j], x[i], x[j],
-                                                  articles[i]['texto'], articles[j]['texto'], char_sim[i, j], version=12))
+                                                  articles[i]['texto'], articles[j]['texto'], char_sim[i, j], version=13))
             labels.append(int(label))
         if set(labels) != {0, 1}:
             raise ValueError('A verificadora precisa de exemplos relacionados e não relacionados.')
         held_features, held_labels = held_out_pair_features(articles, pairs, max_features)
         if set(held_labels) == {0, 1}:
+            # A verificadora aprende pares fora da amostra da exploradora.
             features, labels = held_features, held_labels
             bundle['verifier_training'] = 'acontecimentos separados'
         else:
@@ -219,20 +241,18 @@ def train(articles, pairs, max_features=1024):
         bundle['verifier_training_positive'] = sum(labels)
         verifier = MLPClassifier(hidden_layer_sizes=(50,), activation='relu', max_iter=2000,
                                  alpha=0.05, random_state=SEED)
-        # Reduzir a predominância dos positivos repetidos sem descartar negativos.
-        positive = np.flatnonzero(np.asarray(labels) == 1)
-        negative = np.flatnonzero(np.asarray(labels) == 0)
-        # Dar peso adicional a negativos difíceis: textos semelhantes, mas com
-        # rótulo revisado de acontecimentos diferentes.
+        # Pesos explícitos: nenhum negativo descartado; mais atenção aos
+        # negativos lexicalmente próximos. Positivos têm peso total de 32%.
         matrix = np.asarray(features)
-        hardness = matrix[negative, 1] + matrix[negative, 6] + matrix[negative, 7]
-        hard = negative[np.argsort(-hardness, kind='stable')[:max(1, len(negative) // 4)]]
-        negative = np.concatenate((negative, hard, hard))
-        size = max(len(positive), len(negative))
-        # Priorizar precisão em 0,50: depois do reforço, cerca de 2 negativos
-        # para cada positivo repetido. Todos negativos extraídos são incluídos.
-        chosen = np.concatenate((np.resize(positive, max(len(positive), size // 2)), np.resize(negative, size)))
-        verifier.fit(np.asarray(features)[chosen], np.asarray(labels)[chosen])
+        labels = np.asarray(labels)
+        positive = np.flatnonzero(labels == 1)
+        negative = np.flatnonzero(labels == 0)
+        hardness = matrix[negative, 1] + matrix[negative, 6] + matrix[negative, 14]
+        weights = np.ones(len(labels))
+        weights[negative] += 2.5 * hardness
+        weights[positive] = weights[negative].sum() * (.32 / .68) / len(positive)
+        weights *= len(weights) / weights.sum()
+        verifier.fit(matrix, labels, sample_weight=weights)
         bundle['verifier'] = verifier
     return bundle
 
@@ -324,6 +344,12 @@ def suggest(bundle, articles, top_k=3):
                                 names = [name_tokens(a['texto']) for a in articles]
                                 name_sim = np.array([[token_overlap(a, b) for b in names] for a in names])
                                 ranking = 0.8 * ranking + 0.12 * prefix_sim + 0.08 * name_sim
+                                if bundle.get('version', 1) >= 13:
+                                    prefix_cover = np.array([[len(a & b) / max(1, min(len(a), len(b)))
+                                                              for b in prefixes] for a in prefixes])
+                                    name_cover = np.array([[len(a & b) / max(1, min(len(a), len(b)))
+                                                            for b in names] for a in names])
+                                    ranking = .92 * ranking + .06 * prefix_cover + .02 * name_cover
         if bundle.get('version', 1) >= 6:
             years = [set(re.findall(r'\b(?:19|20)\d{2}\b', a['texto'])) for a in articles]
             for i, year_i in enumerate(years):
