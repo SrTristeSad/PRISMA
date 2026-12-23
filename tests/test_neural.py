@@ -7,7 +7,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'neural'))
-from prisma_neural import load_articles, suggest, train
+from prisma_neural import load_articles, suggest, train, pair_features
+import numpy as np
 
 
 class NeuralTests(unittest.TestCase):
@@ -40,12 +41,25 @@ class NeuralTests(unittest.TestCase):
             self.assertEqual(len(json.loads(output.read_text())), 4)
 
 
-if __name__ == '__main__':
-    unittest.main()
-
 class VocabularyTests(unittest.TestCase):
     def test_unknown_vocabulary_is_not_scored(self):
         articles = load_articles(ROOT / 'neural/exemplo_noticias.json')
         model = train(articles, [])
         result = suggest(model, [{'id':'a','texto':'xilofone quasar'}, {'id':'b','texto':'lagartixa plutonio'}], 1)
         self.assertTrue(all(row['candidata'] is None and row['semelhanca_exploradora'] is None for row in result))
+
+    def test_pair_features_are_symmetric(self):
+        a, b = np.array([0.1, 0.3]), np.array([0.4, 0.2])
+        x, y = np.array([1., 0., 0.]), np.array([0.6, 0.8, 0.])
+        np.testing.assert_allclose(pair_features(a, b, x, y), pair_features(b, a, y, x))
+
+    def test_real_events_do_not_leak_between_splits(self):
+        data = json.loads((ROOT / 'neural/amostra_real.json').read_text(encoding='utf-8'))
+        train_events = {a['evento'] for a in data if a['divisao'] == 'treino'}
+        test_events = {a['evento'] for a in data if a['divisao'] == 'teste'}
+        self.assertFalse(train_events & test_events)
+        self.assertTrue(all(a.get('fonte', '').startswith('https://') for a in data))
+
+
+if __name__ == '__main__':
+    unittest.main()
