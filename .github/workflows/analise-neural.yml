@@ -1,6 +1,9 @@
 name: Análise neural manual
 
 on:
+  push:
+    paths:
+      - '.github/workflows/analise-neural.yml'
   workflow_dispatch:
     inputs:
       noticias:
@@ -32,9 +35,9 @@ jobs:
         run: python -m pip install -r neural/requirements.txt
       - name: Treinar e gerar sugestões
         env:
-          NOTICIAS: ${{ inputs.noticias }}
-          PARES: ${{ inputs.pares }}
-          LIMITE: ${{ inputs.limite }}
+          NOTICIAS: ${{ inputs.noticias || 'neural/exemplo_noticias.json' }}
+          PARES: ${{ github.event_name == 'push' && 'neural/exemplo_pares.json' || inputs.pares }}
+          LIMITE: ${{ inputs.limite || '3' }}
         run: |
           set -eu
           python -c 'import os, pathlib; root=pathlib.Path.cwd().resolve(); paths=[os.environ["NOTICIAS"], os.environ["PARES"]]; [(lambda p: p.is_file() and p.is_relative_to(root) or (_ for _ in ()).throw(ValueError("Caminho inválido")))((root / value).resolve()) for value in paths if value]'
