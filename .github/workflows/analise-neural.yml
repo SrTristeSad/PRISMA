@@ -1,0 +1,54 @@
+name: Análise neural manual
+
+on:
+  workflow_dispatch:
+    inputs:
+      noticias:
+        description: 'Caminho do JSON de notícias no repositório'
+        required: true
+        default: neural/exemplo_noticias.json
+      pares:
+        description: 'Caminho do JSON de pares revisados; deixe vazio para não treinar a verificadora'
+        required: false
+        default: neural/exemplo_pares.json
+      limite:
+        description: 'Quantidade de sugestões por notícia'
+        required: true
+        default: '3'
+
+permissions:
+  contents: read
+
+jobs:
+  analisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Instalar dependências
+        run: python -m pip install -r neural/requirements.txt
+      - name: Treinar e gerar sugestões
+        env:
+          NOTICIAS: ${{ inputs.noticias }}
+          PARES: ${{ inputs.pares }}
+          LIMITE: ${{ inputs.limite }}
+        run: |
+          set -eu
+          python -c 'import os, pathlib; root=pathlib.Path.cwd().resolve(); paths=[os.environ["NOTICIAS"], os.environ["PARES"]]; [(lambda p: p.is_file() and p.is_relative_to(root) or (_ for _ in ()).throw(ValueError("Caminho inválido")))((root / value).resolve()) for value in paths if value]'
+          mkdir -p resultado
+          if [ -n "$PARES" ]; then
+            python neural/prisma_neural.py treinar --noticias "$NOTICIAS" --pares "$PARES" --modelo resultado/modelo.joblib
+          else
+            python neural/prisma_neural.py treinar --noticias "$NOTICIAS" --modelo resultado/modelo.joblib
+          fi
+          python neural/prisma_neural.py sugerir --noticias "$NOTICIAS" --modelo resultado/modelo.joblib --saida resultado/sugestoes.json --limite "$LIMITE"
+          rm resultado/modelo.joblib
+      - name: Disponibilizar resultado
+        uses: actions/upload-artifact@v4
+        with:
+          name: sugestoes-prisma
+          path: resultado/sugestoes.json
+          if-no-files-found: error
