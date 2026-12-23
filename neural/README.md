@@ -102,3 +102,39 @@ anterior por meio de um módulo Python local confiável. O CI fixa versões
 das dependências com `constraints-ci.txt` e limita threads numéricas para
 reduzir diferenças entre execuções; não garante equivalência binária.
 As métricas incluem pares não avaliados para expor abstinências.
+
+## Versão 11: ampliação do treino
+
+`amostra_treino_ampliado.json` acrescenta 44 resumos autorais em 22 acontecimentos
+e 11 setores, com 25 URLs de fontes Globo (ge, gshow, Memória Globo). A união
+com a partição de treinamento original totaliza 68 textos, 34 acontecimentos.
+Há duas descrições por acontecimento; várias derivam da mesma página de
+cobertura, não de reportagens integrais independentes. O arquivo original
+e as duas partições de teste permanecem intactos. O carregador verifica
+IDs, acontecimentos, URLs e textos repetidos antes de aceitar a ampliação.
+
+A exploradora amplia o vocabulário TF-IDF para até 1.024 palavras e 4.096
+fragmentos de caracteres, mantendo a camada oculta de 50 neurônios.
+A busca pondera a cobertura do vocabulário e a raridade de palavras no
+lote de consulta (sem rótulos; o ranking pode variar conforme a coleção).
+
+A verificadora conserva 10 entradas e 50 neurônios. Durante o treino,
+três exploradoras auxiliares são ajustadas em partições separadas por
+acontecimento, para extrair características de pares nunca vistos por
+cada exploradora. Assim a verificadora pratica em vocabulário e fatos
+novos, não apenas na representação de textos já usados para ajustar
+a exploradora final. Apenas as duas redes finais são armazenadas.
+O treinamento por partições é aplicado quando há grupos anotados
+suficientes e ambos os rótulos; o CLI sem esses grupos usa seus pares
+originais. O limiar de comparação continua 0,50. Há reforço de negativos
+difíceis, regularização e cerca de dois negativos por positivo repetido.
+
+```sh
+python neural/validar_treino.py --particoes 3 --treino-ampliado neural/amostra_treino_ampliado.json
+python neural/avaliar_real.py --treino-ampliado neural/amostra_treino_ampliado.json --teste-externo neural/amostra_independente.json
+```
+
+O CI compara a v10 treinada na base original, a v10 com dados ampliados e
+a v11 com dados ampliados, mantendo os mesmos 20 textos externos. São
+avaliações de desenvolvimento, não uma estimativa independente de uso
+futuro, pois os resultados anteriores do conjunto externo já eram conhecidos.
