@@ -38,3 +38,23 @@ comparados em três partições por acontecimento nos 24 textos de treino;
 os 16 textos de teste permanecem separados, embora já tenham sido usados em
 avaliações de versões anteriores. Os modelos são experimentais, e resultados
 nesse acervo pequeno não provam desempenho em notícias novas.
+
+## Versão 8
+
+A exploradora subtrai a resposta da camada escondida à entrada vazia, para
+evitar que o viés compartilhado produza similaridade artificial. A busca
+combina também trigramas de caracteres calculados diretamente das palavras
+normalizadas, inclusive palavras inéditas no treino.
+
+A verificadora troca as 106 entradas da v7 por 10 indicadores simétricos:
+cossenos latente e lexical, sobreposição TF-IDF, coincidência e conflito entre
+anos explícitos, similaridade de caracteres aprendida, sobreposição de palavras
+e trigramas brutos, proporção compartilhada em relação ao texto menor e quantidade
+de palavras comuns normalizada. Mantém 50 neurônios escondidos, como a exploradora.
+O modelo continua experimental, não é um detector de intenção editorial.
+Modelos anteriores permanecem com o caminho de inferência de sua versão.
+
+Para comparar o comportamento em acontecimentos de treino separados, execute
+`python neural/validar_treino.py --particoes 3` e
+`python neural/validar_treino.py --particoes 4`. As duas configurações não são
+amostras independentes entre si; nenhuma delas utiliza os 16 textos de teste.
