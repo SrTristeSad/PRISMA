@@ -1,6 +1,9 @@
 name: Avaliação das redes
 
 on:
+  push:
+    paths:
+      - '.github/workflows/avaliar-redes.yml'
   workflow_dispatch:
 
 permissions:
@@ -19,7 +22,9 @@ jobs:
       - name: Testes automatizados
         run: python -m unittest discover -s tests -v
       - name: Avaliar notícias reais
-        run: python neural/avaliar_real.py | tee avaliacao.json
+        run: |
+          set -o pipefail
+          python neural/avaliar_real.py | tee avaliacao.json
       - uses: actions/upload-artifact@v4
         with:
           name: avaliacao-redes
