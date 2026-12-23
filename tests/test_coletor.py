@@ -50,7 +50,16 @@ class CollectorTests(unittest.TestCase):
 
     def test_metadata_ignores_body_and_update_date(self):
         result=parse_article(HTML)
-        self.assertEqual(result,{"titulo":"Teste","data_publicacao":"2025-02-03","origem_data":"metadados-artigo","autor":"Autor"})
+        self.assertEqual({k:v for k,v in result.items() if k!="contexto"},{"titulo":"Teste","data_publicacao":"2025-02-03","origem_data":"metadados-artigo","autor":"Autor"})
+        self.assertEqual(result["contexto"]["termos_metadados"],[])
+
+    def test_context_only_derived_terms_and_explicit_places(self):
+        html=b"""<meta property="og:type" content="article"><meta property="og:title" content="Teste"><meta property="og:description" content="Relato sobre enchentes e hospitais"><script type="application/ld+json">{"@type":"NewsArticle","contentLocation":{"name":"Recife"},"articleSection":"Saude"}</script><body>Texto secreto</body>"""
+        result=parse_article(html)
+        self.assertIn("enchente",result["contexto"]["termos_metadados"])
+        self.assertEqual(result["contexto"]["locais_declarados"],["Recife"])
+        self.assertNotIn("Texto secreto",json.dumps(result))
+        self.assertNotIn("Relato sobre enchentes",json.dumps(result))
 
     def test_sector_and_year_filter(self):
         found,errors=collect(FakeFetcher(),["g1.globo.com"],["https://g1.globo.com/sitemap.xml"],"descobrir","2025-01-01","2025-12-31","saude",10,False,"2026-12-23")
