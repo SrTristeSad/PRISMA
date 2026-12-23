@@ -20,6 +20,8 @@ class NeuralTests(unittest.TestCase):
         model = train(self.articles, self.pairs)
         self.assertEqual(model['explorer'].hidden_layer_sizes, (50,))
         self.assertEqual(model['verifier'].hidden_layer_sizes, (50,))
+        self.assertEqual(model['version'], 5)
+        self.assertIn('char_vectorizer', model)
         result = suggest(model, self.articles, 1)
         self.assertEqual(len(result), 4)
         self.assertTrue(all(0 <= row['pontuacao_verificadora'] <= 1 for row in result))
@@ -63,6 +65,8 @@ class VocabularyTests(unittest.TestCase):
                                    pair_features(b, a, y, x, 'evento 2013', 'evento 2019'))
         self.assertEqual(pair_features(a, b, x, y, 'evento 2019', 'evento 2013')[-1], 1.0)
         self.assertEqual(pair_features(a, b, x, y, 'evento 2019', 'data ausente')[-1], 0.0)
+        np.testing.assert_allclose(pair_features(a, b, x, y, 'evento 2019', 'evento 2013', .3),
+                                   pair_features(b, a, y, x, 'evento 2013', 'evento 2019', .3))
 
     def test_real_events_do_not_leak_between_splits(self):
         data = json.loads((ROOT / 'neural/amostra_real.json').read_text(encoding='utf-8'))
