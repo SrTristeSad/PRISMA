@@ -31,3 +31,7 @@ Abra `index.html` no navegador. Para atualização automatizada futura, os dados
 Uma notícia negativa não implica erro jornalístico. Correlação não implica causalidade. Indícios sobre pessoas identificáveis devem ter fonte e revisão humana antes de qualquer publicação. Não reproduza matérias na íntegra sem autorização.
 
 **Estado:** protótipo com dados fictícios; nenhuma conclusão factual sobre a Globo foi apurada nesta versão.
+
+## Redes neurais experimentais
+
+O primeiro protótipo usa duas redes locais de 50 neurônios para sugerir e avaliar pares de notícias. Confira [instalação, exemplos e limitações](neural/README.md). Os dados incluídos são fictícios. O processamento acontece no servidor; GitHub Pages hospeda apenas o site estático.
