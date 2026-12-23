@@ -5,14 +5,15 @@ from itertools import combinations
 from pathlib import Path
 from sklearn.model_selection import GroupKFold
 from prisma_neural import train, suggest, STRONG_THRESHOLD
+from dados_treino import training_data
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--particoes', type=int, choices=(3, 4), default=3)
+    parser.add_argument('--treino-ampliado', type=Path, help='Amostra adicional, exclusiva de treino')
     args = parser.parse_args()
-    data = json.loads((Path(__file__).parent / 'amostra_real.json').read_text(encoding='utf-8'))
-    data = [a for a in data if a['divisao'] == 'treino']
+    data = training_data(args.treino_ampliado)
     counts = {'textos': 0, 'acertos_top1': 0, 'abstencoes': 0, 'pares_positivos': 0,
               'verdadeiros_positivos': 0, 'pares_negativos': 0, 'falsos_positivos': 0,
               'limiar_conservador': STRONG_THRESHOLD, 'vp_conservador': 0, 'fp_conservador': 0}
@@ -39,6 +40,7 @@ def main():
             else:
                 counts['falsos_positivos'] += 1
                 counts['fp_conservador'] += r['pontuacao_verificadora'] >= STRONG_THRESHOLD
+    counts['amostra_treino_adicional'] = args.treino_ampliado.name if args.treino_ampliado else None
     counts['observacao'] = f'{args.particoes} partições por acontecimento, somente no treino; pontuação experimental 0,5.'
     print(json.dumps(counts, ensure_ascii=False, indent=2))
 
