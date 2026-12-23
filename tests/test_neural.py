@@ -1,0 +1,44 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'neural'))
+from prisma_neural import load_articles, suggest, train
+
+
+class NeuralTests(unittest.TestCase):
+    def setUp(self):
+        self.articles = load_articles(ROOT / 'neural/exemplo_noticias.json')
+        self.pairs = json.loads((ROOT / 'neural/exemplo_pares.json').read_text())
+
+    def test_both_networks_and_untrained_verifier(self):
+        model = train(self.articles, self.pairs)
+        self.assertEqual(model['explorer'].hidden_layer_sizes, (50,))
+        self.assertEqual(model['verifier'].hidden_layer_sizes, (50,))
+        result = suggest(model, self.articles, 1)
+        self.assertEqual(len(result), 4)
+        self.assertTrue(all(0 <= row['pontuacao_verificadora'] <= 1 for row in result))
+        no_verifier = train(self.articles, [])
+        self.assertIsNone(suggest(no_verifier, self.articles, 1)[0]['pontuacao_verificadora'])
+
+    def test_rejects_invalid_labels_and_pairs(self):
+        with self.assertRaises(ValueError):
+            train(self.articles, [{'a': 'demo-1', 'b': 'demo-2', 'relacionadas': 'sim'}])
+        with self.assertRaises(ValueError):
+            train(self.articles, [self.pairs[0], self.pairs[0]])
+
+    def test_cli_round_trip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            model, output = Path(tmp) / 'model.joblib', Path(tmp) / 'output.json'
+            base = [sys.executable, str(ROOT / 'neural/prisma_neural.py')]
+            subprocess.run(base + ['treinar', '--noticias', str(ROOT / 'neural/exemplo_noticias.json'), '--pares', str(ROOT / 'neural/exemplo_pares.json'), '--modelo', str(model)], check=True, capture_output=True)
+            subprocess.run(base + ['sugerir', '--noticias', str(ROOT / 'neural/exemplo_noticias.json'), '--modelo', str(model), '--saida', str(output), '--limite', '1'], check=True, capture_output=True)
+            self.assertEqual(len(json.loads(output.read_text())), 4)
+
+
+if __name__ == '__main__':
+    unittest.main()
