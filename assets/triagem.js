@@ -18,6 +18,7 @@
     'formato-fora-da-triagem':'Formato fora da triagem',
     'metadados-insuficientes':'Metadados insuficientes',
     'sem-comparacao':'Sem comparação possível',
+    'contexto-insuficiente-revisar':'Contexto insuficiente · revisar',
     'sugestao-forte-revisar':'Sugestão forte · revisar',
     'inconclusiva-revisar':'Inconclusiva · revisar',
     'sugestao-fraca-revisar':'Sugestão fraca · revisar',
@@ -31,6 +32,8 @@
   el('compared').textContent=report.comparadas;
   el('known').textContent=status['url-ja-cadastrada']||0;
   el('strong').textContent=status['sugestao-forte-revisar']||0;
+  el('raw-strong').textContent=report.pontuacao_alta_bruta??'—';
+  el('context-retained').textContent=report.pares_retidos??'—';
   function link(parent,url,text){
     try{
       const u=new URL(url);
@@ -61,6 +64,9 @@
       if(r.data_publicacao)add(card,'p','meta',r.data_publicacao+' · informação do editor, pendente de revisão');
       else if(r.data_indicada_url)add(card,'p','meta',r.data_indicada_url+' · data indicada na URL');
       link(card,r.url,'Abrir publicação');
+      if(r.contexto?.termos?.length)add(card,'p','meta','Âncoras: '+r.contexto.termos.join(', '));
+      if(r.contexto?.locais_declarados?.length)add(card,'p','meta','Locais declarados no metadado: '+r.contexto.locais_declarados.join(', '));
+      if(r.contexto?.editoria)add(card,'p','meta','Editoria declarada: '+r.contexto.editoria);
       if(r.eventos_existentes?.length)add(card,'p','meta','Vínculos existentes: '+r.eventos_existentes.join(', '));
       for(const s of r.sugestoes){
         const detail=add(card,'div','source');
@@ -69,7 +75,17 @@
         add(detail,'div','meta','Exploradora: '+s.semelhanca_exploradora.toFixed(2)+' · Verificadora: '+s.pontuacao_verificadora.toFixed(2));
         add(detail,'span','chip',s.prioridade+' · não confirmada');
         if(s.aviso)add(detail,'p','meta',s.aviso);
+        if(s.contexto_par?.ancoras_compartilhadas?.length)add(detail,'p','meta','Âncoras comuns: '+s.contexto_par.ancoras_compartilhadas.join(', '));
         link(detail,s.url,'Consultar fonte sugerida');
+      }
+      if(r.retidas?.length){
+        const details=add(card,'details','details');
+        add(details,'summary','','Comparações retidas pelo contexto ('+r.pares_retidos+' pares)');
+        for(const s of r.retidas){
+          add(details,'p','meta',s.rotulo+' · escore bruto '+s.pontuacao_verificadora.toFixed(2));
+          add(details,'p','meta',s.contexto_par.motivos.join('; '));
+          link(details,s.url,'Consultar fonte retida');
+        }
       }
     }
     el('count').textContent=selected.length+' candidato(s)';
