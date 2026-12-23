@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """PRISMA: agrupamento experimental; modelos são sempre arquivos locais confiáveis."""
 import argparse
+from collections import Counter
 import json
 import re
 import sys
@@ -12,6 +13,7 @@ import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.neural_network import MLPClassifier, MLPRegressor
+from sklearn.model_selection import GroupKFold
 
 SEED = 42
 REFERENCE_THRESHOLD = 0.5
@@ -109,7 +111,36 @@ def encode(bundle, articles):
     return encoded
 
 
-def train(articles, pairs, max_features=512):
+def held_out_pair_features(articles, pairs, max_features):
+    """Extrair exemplos da verificadora em acontecimentos que a exploradora não viu.
+
+    As redes auxiliares só existem durante o treinamento. Os grupos vêm dos
+    acontecimentos anotados, nunca de dados de teste externos.
+    """
+    groups = [a.get('evento') for a in articles]
+    if not all(isinstance(g, str) and g for g in groups) or len(set(groups)) < 3:
+        return [], []
+    features, labels = [], []
+    for tr, va in GroupKFold(n_splits=3).split(articles, groups=groups):
+        subset = [articles[i] for i in tr]
+        held = [articles[i] for i in va]
+        helper = train(subset, [], max_features=max_features)
+        texts = [a['texto'] for a in held]
+        x = helper['vectorizer'].transform(texts).toarray()
+        char_sim = cosine_similarity(helper['char_vectorizer'].transform(texts))
+        emb = encode(helper, held)
+        by_id = {a['id']: i for i, a in enumerate(held)}
+        for pair in pairs:
+            if pair['a'] not in by_id or pair['b'] not in by_id:
+                continue
+            i, j = by_id[pair['a']], by_id[pair['b']]
+            features.append(compact_pair_features(emb[i], emb[j], x[i], x[j],
+                                                  texts[i], texts[j], char_sim[i, j], version=11))
+            labels.append(int(pair['relacionadas']))
+    return features, labels
+
+
+def train(articles, pairs, max_features=1024):
     vectorizer = TfidfVectorizer(lowercase=True, strip_accents='unicode', max_features=max_features,
                                  stop_words=list(STOPWORDS_PT),
                                  token_pattern=r'(?u)\b\w\w+\b')
@@ -122,10 +153,10 @@ def train(articles, pairs, max_features=512):
     corrupted = [x * (rng.random(x.shape) >= 0.15) for _ in range(3)]
     explorer.fit(np.vstack([x, *corrupted]), np.tile(x, (4, 1)))
     char_vectorizer = TfidfVectorizer(analyzer='char', ngram_range=(3, 5), strip_accents='unicode',
-                                      lowercase=True, max_features=2048, dtype=np.float32)
+                                      lowercase=True, max_features=4096, dtype=np.float32)
     char_x = char_vectorizer.fit_transform([a['texto'] for a in articles])
     char_sim = cosine_similarity(char_x)
-    bundle = {'version': 10, 'vectorizer': vectorizer, 'char_vectorizer': char_vectorizer,
+    bundle = {'version': 11, 'vectorizer': vectorizer, 'char_vectorizer': char_vectorizer,
               'explorer': explorer, 'verifier': None}
     if pairs:
         by_id = {a['id']: i for i, a in enumerate(articles)}
@@ -146,8 +177,16 @@ def train(articles, pairs, max_features=512):
             labels.append(int(label))
         if set(labels) != {0, 1}:
             raise ValueError('A verificadora precisa de exemplos relacionados e não relacionados.')
-        verifier = MLPClassifier(hidden_layer_sizes=(50,), activation='relu', max_iter=1000,
-                                 alpha=0.01, random_state=SEED)
+        held_features, held_labels = held_out_pair_features(articles, pairs, max_features)
+        if set(held_labels) == {0, 1}:
+            features, labels = held_features, held_labels
+            bundle['verifier_training'] = 'acontecimentos separados'
+        else:
+            bundle['verifier_training'] = 'pares originais'
+        bundle['verifier_training_pairs'] = len(labels)
+        bundle['verifier_training_positive'] = sum(labels)
+        verifier = MLPClassifier(hidden_layer_sizes=(50,), activation='relu', max_iter=2000,
+                                 alpha=0.05, random_state=SEED)
         # Reduzir a predominância dos positivos repetidos sem descartar negativos.
         positive = np.flatnonzero(np.asarray(labels) == 1)
         negative = np.flatnonzero(np.asarray(labels) == 0)
@@ -158,9 +197,9 @@ def train(articles, pairs, max_features=512):
         hard = negative[np.argsort(-hardness, kind='stable')[:max(1, len(negative) // 4)]]
         negative = np.concatenate((negative, hard, hard))
         size = max(len(positive), len(negative))
-        # Priorizar precisão em 0,50: depois do reforço, cerca de 4 negativos
-        # para cada positivo repetido. Nenhum par original é descartado.
-        chosen = np.concatenate((np.resize(positive, max(len(positive), size // 4)), np.resize(negative, size)))
+        # Priorizar precisão em 0,50: depois do reforço, cerca de 2 negativos
+        # para cada positivo repetido. Todos negativos extraídos são incluídos.
+        chosen = np.concatenate((np.resize(positive, max(len(positive), size // 2)), np.resize(negative, size)))
         verifier.fit(np.asarray(features)[chosen], np.asarray(labels)[chosen])
         bundle['verifier'] = verifier
     return bundle
@@ -228,6 +267,25 @@ def suggest(bundle, articles, top_k=3):
                                   0.20 * char_similarity + 0.30 * raw_similarity +
                                   0.35 * raw_char_similarity)
                         ranking = np.where(limited, 0.85 * direct + 0.15 * containment, ranking)
+                        if bundle.get('version', 1) >= 11:
+                            coverage = np.array([min(1.0, n / max(1, len(t))) for n, t in zip(word_counts, tokens)])
+                            reliability = np.minimum.outer(coverage, coverage)
+                            # Favorecer evidências independentes do vocabulário quando
+                            # a representação aprendida só cobre parte do texto.
+                            ranking = reliability * ranking + (1 - reliability) * (0.85 * direct + 0.15 * containment)
+                            frequency = Counter(word for token_set in tokens for word in token_set)
+                            # Termos raros na coleção valem mais na busca; não
+                            # consultar rótulos nem reajustar os modelos treinados.
+                            weights = {word: float(np.log((1 + len(tokens)) / (1 + count)) + 1)
+                                       for word, count in frequency.items()}
+                            weighted = np.zeros_like(raw_similarity)
+                            for k, left in enumerate(tokens):
+                                for m, right in enumerate(tokens):
+                                    union = left | right
+                                    if union:
+                                        weighted[k, m] = (sum(weights[w] for w in sorted(left & right)) /
+                                                          sum(weights[w] for w in sorted(union)))
+                            ranking = 0.7 * ranking + 0.3 * weighted
         if bundle.get('version', 1) >= 6:
             years = [set(re.findall(r'\b(?:19|20)\d{2}\b', a['texto'])) for a in articles]
             for i, year_i in enumerate(years):
