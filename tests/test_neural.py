@@ -48,6 +48,13 @@ class VocabularyTests(unittest.TestCase):
         result = suggest(model, [{'id':'a','texto':'xilofone quasar'}, {'id':'b','texto':'lagartixa plutonio'}], 1)
         self.assertTrue(all(row['candidata'] is None and row['semelhanca_exploradora'] is None for row in result))
 
+    def test_one_recognized_word_does_not_create_a_match(self):
+        articles = load_articles(ROOT / 'neural/exemplo_noticias.json')
+        model = train(articles, [])
+        result = suggest(model, [{'id': 'a', 'texto': 'hospital quasar desconhecido'},
+                                 {'id': 'b', 'texto': 'hospital' }], 1)
+        self.assertTrue(all(row['candidata'] is None for row in result))
+
     def test_pair_features_are_symmetric(self):
         a, b = np.array([0.1, 0.3]), np.array([0.4, 0.2])
         x, y = np.array([1., 0., 0.]), np.array([0.6, 0.8, 0.])
