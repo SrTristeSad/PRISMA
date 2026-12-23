@@ -194,5 +194,89 @@
     "divisao": "teste",
     "texto": "Em 2022 Lula e Bolsonaro participaram de debate eleitoral na Globo, que acompanhou votação e apuração presidencial.",
     "fonte": "https://memoriaglobo.globo.com/produtos-digitais/g1/noticia/projetos-especiais.ghtml"
+  },
+  {
+    "id": "greve-1",
+    "evento": "greve-2018",
+    "divisao": "treino",
+    "texto": "Greve nacional dos caminhoneiros em maio de 2018 bloqueou estradas em protesto contra o preço do diesel.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/noticia/greve-dos-caminhoneiros-2018.ghtml"
+  },
+  {
+    "id": "greve-2",
+    "evento": "greve-2018",
+    "divisao": "treino",
+    "texto": "Em 2018 a paralisação dos caminhoneiros afetou o abastecimento e fechou rodovias em Minas Gerais.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/mgtv/noticia/greve-dos-caminhoneiros.ghtml"
+  },
+  {
+    "id": "junho-1",
+    "evento": "protestos-2013",
+    "divisao": "treino",
+    "texto": "Manifestações de junho de 2013 levaram brasileiros às ruas por transporte, saúde e educação.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-nacional/reportagens-e-entrevistas/noticia/manifestacoes-de-junho-de-2013.ghtml"
+  },
+  {
+    "id": "junho-2",
+    "evento": "protestos-2013",
+    "divisao": "treino",
+    "texto": "Protestos em 2013 contra aumento das tarifas ocorreram em São Paulo e no Rio de Janeiro.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/noticia/manifestacoes-de-2013.ghtml"
+  },
+  {
+    "id": "impe-1",
+    "evento": "impeachment-2016",
+    "divisao": "treino",
+    "texto": "Em 2016 Senado cassou o mandato da presidente Dilma Rousseff ao fim do processo de impeachment.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/impeachment-de-dilma-rousseff/noticia/impeachment-de-dilma-rousseff.ghtml"
+  },
+  {
+    "id": "impe-2",
+    "evento": "impeachment-2016",
+    "divisao": "treino",
+    "texto": "Jornal Hoje acompanhou a votação no Senado e anunciou a aprovação do impeachment de Dilma em 2016.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-hoje/coberturas/noticia/impeachment-de-dilma-rousseff.ghtml"
+  },
+  {
+    "id": "ele14-1",
+    "evento": "eleicao-2014",
+    "divisao": "treino",
+    "texto": "Eleição presidencial de 2014 teve Dilma Rousseff e Aécio Neves entre os candidatos.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/eleicoes-presidenciais-2014/noticia/eleicoes-presidenciais-2014.ghtml"
+  },
+  {
+    "id": "ele14-2",
+    "evento": "eleicao-2014",
+    "divisao": "treino",
+    "texto": "Na eleição presidencial de 2014 houve entrevistas, pesquisas e cobertura dos candidatos na TV Globo.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/globonews/noticia/central-das-eleicoes.ghtml"
+  },
+  {
+    "id": "petro-1",
+    "evento": "petropolis-2022",
+    "divisao": "teste",
+    "texto": "Chuva em fevereiro de 2022 atingiu Petrópolis e causou deslizamentos e mortes na região serrana do Rio.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/rjtv/noticia/chuvas-em-petropolis.ghtml"
+  },
+  {
+    "id": "petro-2",
+    "evento": "petropolis-2022",
+    "divisao": "teste",
+    "texto": "Petrópolis sofreu uma tragédia climática em 2022, com temporais em fevereiro e março e centenas de vítimas.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/hora-um/noticia/coberturas.ghtml"
+  },
+  {
+    "id": "jan-1",
+    "evento": "brasilia-2023",
+    "divisao": "teste",
+    "texto": "Em 8 de janeiro de 2023 manifestantes invadiram e depredaram as sedes dos três poderes em Brasília.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/noticia/ataques-antidemocraticos-de-8-de-janeiro.ghtml"
+  },
+  {
+    "id": "jan-2",
+    "evento": "brasilia-2023",
+    "divisao": "teste",
+    "texto": "No dia 8 de janeiro de 2023, atos em Brasília atingiram o Congresso, o Supremo e o Palácio do Planalto.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/hora-um/noticia/coberturas.ghtml"
   }
 ]
