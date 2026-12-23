@@ -1,0 +1,103 @@
+name: Coletar acervo PRISMA
+
+on:
+  push:
+    paths:
+      - '.github/workflows/coletar-acervo.yml'
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: Descobrir via sitemaps ou enriquecer fontes ja cadastradas
+        type: choice
+        options: [descobrir, enriquecer]
+        default: descobrir
+      veiculo:
+        description: Dominio do veiculo
+        type: choice
+        options: [g1.globo.com, ge.globo.com, gshow.globo.com, memoriaglobo.globo.com, oglobo.globo.com, globoplay.globo.com, todos]
+        default: g1.globo.com
+      inicio:
+        description: Data inicial AAAA-MM-DD
+        default: '2000-01-01'
+      fim:
+        description: Data final AAAA-MM-DD (vazio = hoje)
+        default: ''
+      setor:
+        description: Setor sugerido pelo caminho editorial
+        type: choice
+        options: [todos, saude, economia, politica, educacao, ambiente, ciencia, seguranca, internacional, tecnologia, agricultura, trabalho, esporte, cultura, nao-classificado]
+        default: todos
+      limite:
+        description: Maximo de candidatos (1-500)
+        default: '50'
+      requisicoes:
+        description: Maximo de requisicoes HTTP, incluindo robots (1-60)
+        default: '12'
+      incluir_sem_data:
+        description: Incluir candidatos com data desconhecida
+        type: boolean
+        default: false
+      url:
+        description: URL opcional de sitemap/RSS ou artigo do veiculo escolhido
+        default: ''
+      publicar_fila:
+        description: Salvar somente a fila pendente na branch, sem aprovar fontes
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prisma-coleta-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  coleta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      MODO: ${{ inputs.modo || 'enriquecer' }}
+      VEICULO: ${{ inputs.veiculo || 'memoriaglobo.globo.com' }}
+      INICIO: ${{ inputs.inicio || '2000-01-01' }}
+      FIM: ${{ inputs.fim }}
+      SETOR: ${{ inputs.setor || 'todos' }}
+      LIMITE: ${{ inputs.limite || '25' }}
+      REQUISICOES: ${{ inputs.requisicoes || '8' }}
+      SEM_DATA: ${{ inputs.incluir_sem_data || github.event_name == 'push' }}
+      URL_SELECIONADA: ${{ inputs.url }}
+      PUBLICAR: ${{ inputs.publicar_fila }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testar importador, coletor e revisao
+        run: |
+          python -m unittest discover -s tests -p 'test_acervo.py' -v
+          python -m unittest discover -s tests -p 'test_coletor.py' -v
+          python scripts/acervo.py validar
+      - name: Coletar somente metadados permitidos
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--modo "$MODO" --veiculo "$VEICULO" --inicio "$INICIO" --fim "${FIM:-$(date -u +%F)}" --setor "$SETOR" --limite "$LIMITE" --requisicoes "$REQUISICOES")
+          if [ "$SEM_DATA" = true ]; then args+=(--incluir-sem-data); fi
+          if [ -n "$URL_SELECIONADA" ]; then args+=(--url "$URL_SELECIONADA"); fi
+          python scripts/coletor.py "${args[@]}"
+      - name: Salvar fila pendente se solicitado
+        if: ${{ inputs.publicar_fila == true }}
+        run: |
+          cp coleta/pendentes.json data/coleta_pendente.json
+          if git diff --quiet -- data/coleta_pendente.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/coleta_pendente.json
+          git commit -m "PRISMA: atualizar fila pendente de coleta"
+          git push
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coleta-prisma
+          path: coleta/
+          if-no-files-found: warn
