@@ -75,3 +75,30 @@ conservador, escolhido somente por validação interna do treino. A saída
 intenção; todas exigem revisão humana. A pontuação não é probabilidade
 calibrada. Aumentar o limiar pode deixar de priorizar pares realmente
 relacionados; por isso são publicados os dois resultados.
+
+## Versão 10 e avaliação independente
+
+A exploradora reduz o peso dos vetores aprendidos quando um dos textos tem
+zero ou uma palavra conhecida, favorecendo a evidência textual direta.
+A verificadora usa os mesmos 10 indicadores e 50 neurônios, mas reduz a
+repetição dos positivos após o reforço dos negativos difíceis, buscando
+aproximadamente quatro negativos por positivo. O corte 0,50 não mudou;
+essa escolha foi avaliada somente nas partições dos 24 textos originais
+de treinamento, antes de medir a nova amostra.
+
+`amostra_independente.json` contém 20 resumos autorais, referentes a dez
+acontecimentos fora da base original, com 14 URLs do grupo Globo
+(ge, gshow e Memória Globo). Algumas duplas têm textos redigidos a partir
+da mesma página; não são 20 reportagens integrais independentes.
+A amostra inclui negativos difíceis (por exemplo, duas conquistas distintas
+em Paris, duas finais de Libertadores e duas premiações distintas de cinema).
+Os rótulos indicam o mesmo acontecimento específico, não apenas o mesmo tema.
+O conjunto original permanece intacto; a nova amostra é somente de teste,
+não entra em treino, ajuste de parâmetros ou vocabulário.
+
+`python neural/avaliar_real.py --teste-externo neural/amostra_independente.json`
+avalia essa amostra. A opção `--referencia` permite comparar com a versão
+anterior por meio de um módulo Python local confiável. O CI fixa versões
+das dependências com `constraints-ci.txt` e limita threads numéricas para
+reduzir diferenças entre execuções; não garante equivalência binária.
+As métricas incluem pares não avaliados para expor abstinências.
