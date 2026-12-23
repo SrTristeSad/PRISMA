@@ -55,6 +55,22 @@ def raw_char_grams(tokens):
     return {word[i:i + 3] for word in padded for i in range(len(word) - 2)}
 
 
+def prefix_tokens(tokens):
+    # Aproximação morfológica simples, sem dicionário: não é lematização.
+    return {w[:5] for w in tokens if len(w) >= 4 and w.isalpha()}
+
+
+def name_tokens(text):
+    # Heurística textual: maiúsculas fora do início de frase. Não é NER.
+    result = set()
+    for sentence in re.split(r'[.!?;]+', text):
+        words = re.findall(r'\b[^\W\d_]+\b', sentence, flags=re.UNICODE)
+        for w in words[1:]:
+            if len(w) >= 3 and w[0].isupper():
+                result.update(raw_tokens(w))
+    return result
+
+
 def compact_pair_features(a, b, x, y, raw_a, raw_b, char_similarity, version=8):
     """Indicadores simétricos, independentes das coordenadas latentes individuais."""
     words_a, words_b = raw_tokens(raw_a), raw_tokens(raw_b)
@@ -70,12 +86,21 @@ def compact_pair_features(a, b, x, y, raw_a, raw_b, char_similarity, version=8):
     shorter = min(len(words_a), len(words_b))
     content_overlap = token_overlap({w for w in words_a if not re.fullmatch(r'(?:19|20)\d{2}', w)},
                                     {w for w in words_b if not re.fullmatch(r'(?:19|20)\d{2}', w)})
-    return np.array([
+    features = [
         latent, lexical_cosine, lexical_overlap, float(same_year) if version < 9 else content_overlap,
         float(different_years), float(char_similarity), token_overlap(words_a, words_b),
         token_overlap(raw_char_grams(words_a), raw_char_grams(words_b)),
         common / shorter if shorter else 0.0, common / (common + 3.0)
-    ])
+    ]
+    if version >= 12:
+        names_a, names_b = name_tokens(raw_a), name_tokens(raw_b)
+        coverage = min(1., np.count_nonzero(x) / max(1,len(words_a)),
+                       np.count_nonzero(y) / max(1,len(words_b)))
+        features += [token_overlap(prefix_tokens(words_a), prefix_tokens(words_b)),
+                     token_overlap(names_a, names_b),
+                     float(bool(names_a and names_b and names_a.isdisjoint(names_b))),
+                     coverage]
+    return np.array(features)
 
 
 def pair_features(a, b, text_a=None, text_b=None, raw_a=None, raw_b=None, char_similarity=None, raw_overlap=None):
@@ -121,7 +146,14 @@ def held_out_pair_features(articles, pairs, max_features):
     if not all(isinstance(g, str) and g for g in groups) or len(set(groups)) < 3:
         return [], []
     features, labels = [], []
-    for tr, va in GroupKFold(n_splits=3).split(articles, groups=groups):
+    unique = sorted(set(groups))
+    randomized = np.random.default_rng(SEED).permutation(len(unique))
+    group_codes = dict(zip(unique, randomized))
+    shuffled_groups = [group_codes[g] for g in groups]
+    partitions = list(GroupKFold(n_splits=3).split(articles, groups=groups))
+    if len(unique) >= 4:
+        partitions += list(GroupKFold(n_splits=4).split(articles, groups=shuffled_groups))
+    for tr, va in partitions:
         subset = [articles[i] for i in tr]
         held = [articles[i] for i in va]
         helper = train(subset, [], max_features=max_features)
@@ -135,7 +167,7 @@ def held_out_pair_features(articles, pairs, max_features):
                 continue
             i, j = by_id[pair['a']], by_id[pair['b']]
             features.append(compact_pair_features(emb[i], emb[j], x[i], x[j],
-                                                  texts[i], texts[j], char_sim[i, j], version=11))
+                                                  texts[i], texts[j], char_sim[i, j], version=12))
             labels.append(int(pair['relacionadas']))
     return features, labels
 
@@ -156,7 +188,7 @@ def train(articles, pairs, max_features=1024):
                                       lowercase=True, max_features=4096, dtype=np.float32)
     char_x = char_vectorizer.fit_transform([a['texto'] for a in articles])
     char_sim = cosine_similarity(char_x)
-    bundle = {'version': 11, 'vectorizer': vectorizer, 'char_vectorizer': char_vectorizer,
+    bundle = {'version': 12, 'vectorizer': vectorizer, 'char_vectorizer': char_vectorizer,
               'explorer': explorer, 'verifier': None}
     if pairs:
         by_id = {a['id']: i for i, a in enumerate(articles)}
@@ -173,7 +205,7 @@ def train(articles, pairs, max_features=1024):
             seen.add(key)
             i, j = by_id[left], by_id[right]
             features.append(compact_pair_features(embeddings[i], embeddings[j], x[i], x[j],
-                                                  articles[i]['texto'], articles[j]['texto'], char_sim[i, j], version=9))
+                                                  articles[i]['texto'], articles[j]['texto'], char_sim[i, j], version=12))
             labels.append(int(label))
         if set(labels) != {0, 1}:
             raise ValueError('A verificadora precisa de exemplos relacionados e não relacionados.')
@@ -286,6 +318,12 @@ def suggest(bundle, articles, top_k=3):
                                         weighted[k, m] = (sum(weights[w] for w in sorted(left & right)) /
                                                           sum(weights[w] for w in sorted(union)))
                             ranking = 0.7 * ranking + 0.3 * weighted
+                            if bundle.get('version', 1) >= 12:
+                                prefixes = [prefix_tokens(t) for t in tokens]
+                                prefix_sim = np.array([[token_overlap(a, b) for b in prefixes] for a in prefixes])
+                                names = [name_tokens(a['texto']) for a in articles]
+                                name_sim = np.array([[token_overlap(a, b) for b in names] for a in names])
+                                ranking = 0.8 * ranking + 0.12 * prefix_sim + 0.08 * name_sim
         if bundle.get('version', 1) >= 6:
             years = [set(re.findall(r'\b(?:19|20)\d{2}\b', a['texto'])) for a in articles]
             for i, year_i in enumerate(years):
