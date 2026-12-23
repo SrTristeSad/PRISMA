@@ -1,11 +1,13 @@
 import json
+import gzip
+import zlib
 import sys
 import unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 from acervo import empty
-from coletor import parse_xml, parse_article, candidate, in_scope, merge_queue, collect, public_url
+from coletor import decode_response, MAX_BYTES, parse_xml, parse_article, candidate, in_scope, merge_queue, collect, public_url
 from revisar_coleta import apply_reviews
 
 FEED=b"""<rss version="2.0"><channel><item><title>Teste de metadados</title><link>https://g1.globo.com/saude/noticia/2025/02/03/teste.ghtml</link><pubDate>Mon, 03 Feb 2025 10:00:00 -0300</pubDate><description>Integra nao deve ser coletada</description></item></channel></rss>"""
@@ -20,6 +22,17 @@ class FakeFetcher:
         return SITEMAP
 
 class CollectorTests(unittest.TestCase):
+    def test_http_compression_and_limit(self):
+        self.assertEqual(decode_response(gzip.compress(FEED),"gzip"),FEED)
+        self.assertEqual(decode_response(zlib.compress(FEED),"deflate"),FEED)
+        with self.assertRaises(ValueError):
+            decode_response(gzip.compress(b"a"*(MAX_BYTES+1)),"gzip")
+        try:
+            import brotli
+        except ImportError:
+            return
+        self.assertEqual(decode_response(brotli.compress(FEED),"br"),FEED)
+
     def test_feed_no_full_text(self):
         rows,children=parse_xml(FEED)
         self.assertEqual(children,[])
