@@ -23,9 +23,9 @@ class NeuralTests(unittest.TestCase):
         model = train(self.articles, self.pairs)
         self.assertEqual(model['explorer'].hidden_layer_sizes, (50,))
         self.assertEqual(model['verifier'].hidden_layer_sizes, (50,))
-        self.assertEqual(model['version'], 12)
+        self.assertEqual(model['version'], 13)
         self.assertIn('char_vectorizer', model)
-        self.assertEqual(model['verifier'].n_features_in_, 14)
+        self.assertEqual(model['verifier'].n_features_in_, 19)
         result = suggest(model, self.articles, 1)
         self.assertEqual(len(result), 4)
         self.assertTrue(all(0 <= row['pontuacao_verificadora'] <= 1 for row in result))
@@ -116,6 +116,16 @@ class VocabularyTests(unittest.TestCase):
         self.assertEqual(f[12], 0.0)
         self.assertEqual(f[13], 0.0)
 
+    def test_v13_features_are_symmetric_and_reward_shared_anchors(self):
+        z = np.zeros(2)
+        a, b = 'Clube Flamengo conquista título', 'Time Flamengo campeão'
+        f = compact_pair_features(z, z, z, z, a, b, 0., version=13)
+        self.assertEqual(f.shape, (19,))
+        self.assertTrue(np.isfinite(f).all())
+        np.testing.assert_allclose(f, compact_pair_features(z, z, z, z, b, a, 0., version=13))
+        self.assertGreater(f[16], 0.)
+        self.assertEqual(f[17], 1.)
+
     def test_fresh_sample_is_disjoint_from_previous_and_training(self):
         original = load_articles(ROOT / 'neural/amostra_real.json')
         independent = load_articles(ROOT / 'neural/amostra_independente.json')
@@ -166,8 +176,8 @@ class VocabularyTests(unittest.TestCase):
 
     def test_extended_training_is_disjoint_from_both_test_sets(self):
         training = training_data(ROOT / 'neural/amostra_treino_ampliado.json')
-        self.assertEqual(len(training), 112)
-        self.assertEqual(len({a['evento'] for a in training}), 56)
+        self.assertEqual(len(training), 142)
+        self.assertEqual(len({a['evento'] for a in training}), 71)
         with self.assertRaises(ValueError):
             training_data(ROOT / 'neural/amostra_independente.json')
 
