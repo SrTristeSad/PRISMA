@@ -2,6 +2,9 @@ name: Avaliação das redes
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/avaliar-redes.yml'
 
 permissions:
   contents: read
@@ -10,12 +13,18 @@ jobs:
   avaliar:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      - run: python -m pip install -r neural/requirements.txt
+          python-version: '3.12'
+      - run: python -m pip install -r neural/requirements.txt -c neural/constraints-ci.txt
       - name: Testes automatizados
         run: python -m unittest discover -s tests -v
       - name: Validar somente nos acontecimentos de treino
@@ -27,11 +36,19 @@ jobs:
         run: |
           set -o pipefail
           python neural/avaliar_real.py --modelo modelo-experimental.joblib | tee avaliacao.json
+      - name: Comparar v9 e v10 em acontecimentos inéditos
+        run: |
+          set -o pipefail
+          git show 6fe56f3aa5d6e0443aaf6ff49cf3094f66c0a273:neural/prisma_neural.py > "$RUNNER_TEMP/prisma_v9.py"
+          python neural/avaliar_real.py --teste-externo neural/amostra_independente.json --referencia "$RUNNER_TEMP/prisma_v9.py" | tee independente-v9.json
+          python neural/avaliar_real.py --teste-externo neural/amostra_independente.json | tee independente-v10.json
       - uses: actions/upload-artifact@v4
         with:
           name: avaliacao-redes
           path: |
             avaliacao.json
+            independente-v9.json
+            independente-v10.json
             validacao-treino.json
             validacao-treino-4.json
             modelo-experimental.joblib
