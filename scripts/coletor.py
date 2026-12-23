@@ -413,13 +413,19 @@ def main():
     hosts=list(VEHICLES) if args.veiculo=="todos" else [args.veiculo]
     db=json.loads((ROOT/"data/acervo.json").read_text(encoding="utf-8"))
     validate(db)
+    previous=json.loads(QUEUE.read_text(encoding="utf-8")) if QUEUE.exists() else []
     urls=args.url
     if args.modo=="enriquecer" and not urls:
-        urls=[s["url"] for s in db["fontes"] if urlsplit(s["url"]).netloc in hosts and not s["data_publicacao"]]
+        # Priorizar as fontes descobertas ainda sem título, antes do catálogo antigo.
+        eligible=[c for c in previous if c["situacao"]=="revisao-pendente"
+                  and urlsplit(c["url"]).netloc in hosts and not c.get("titulo")
+                  and not any(part in urlsplit(c["url"]).path for part in ("/especial-publicitario/", "/playlist/"))]
+        urls=[c["url"] for c in eligible]
+        urls+= [s["url"] for s in db["fontes"] if urlsplit(s["url"]).netloc in hosts and not s["data_publicacao"]]
+        urls=list(dict.fromkeys(urls))
     fetcher=Fetcher(args.requisicoes)
     today=datetime.now(timezone.utc).date().isoformat()
     incoming,errors=collect(fetcher,hosts,urls,args.modo,start.isoformat(),end.isoformat(),args.setor,args.limite,args.incluir_sem_data,today)
-    previous=json.loads(QUEUE.read_text(encoding="utf-8")) if QUEUE.exists() else []
     merged=merge_queue(previous,incoming,db)
     args.saida.mkdir(parents=True,exist_ok=True)
     (args.saida/"pendentes.json").write_text(json.dumps(merged,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
