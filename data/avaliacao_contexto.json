@@ -1,0 +1,35 @@
+{
+  "amostra_real.json": {
+    "positivos": 8,
+    "negativos": 112,
+    "vp_v13": 8,
+    "fp_v13": 1,
+    "vp_contexto": 7,
+    "fp_contexto": 0
+  },
+  "amostra_independente.json": {
+    "positivos": 10,
+    "negativos": 180,
+    "vp_v13": 8,
+    "fp_v13": 19,
+    "vp_contexto": 2,
+    "fp_contexto": 2
+  },
+  "amostra_independente_v12.json": {
+    "positivos": 7,
+    "negativos": 84,
+    "vp_v13": 4,
+    "fp_v13": 10,
+    "vp_contexto": 1,
+    "fp_contexto": 1
+  },
+  "total": {
+    "positivos": 25,
+    "negativos": 376,
+    "vp_v13": 20,
+    "fp_v13": 30,
+    "vp_contexto": 10,
+    "fp_contexto": 3
+  },
+  "observacao": "Avaliações reservadas já utilizadas em versões anteriores, não teste inédito. Filtro aplicado aos pares com escore V13 >= 0,50; as abstenções contam como falsos negativos se positivas."
+}
