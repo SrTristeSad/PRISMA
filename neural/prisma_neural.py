@@ -30,7 +30,7 @@ def load_articles(path):
     return data
 
 
-def pair_features(a, b, text_a=None, text_b=None, raw_a=None, raw_b=None):
+def pair_features(a, b, text_a=None, text_b=None, raw_a=None, raw_b=None, char_similarity=None):
     features = np.concatenate((np.abs(a - b), a * b))
     if text_a is None or text_b is None:
         return features  # modelos versão 1
@@ -45,6 +45,8 @@ def pair_features(a, b, text_a=None, text_b=None, raw_a=None, raw_b=None):
         both = bool(years_a and years_b)
         features = np.concatenate((features, [float(both and bool(years_a & years_b)),
                                                float(both and years_a.isdisjoint(years_b))]))
+    if char_similarity is not None:
+        features = np.concatenate((features, [float(char_similarity)]))
     return features
 
 
@@ -63,7 +65,12 @@ def train(articles, pairs, max_features=512):
     explorer = MLPRegressor(hidden_layer_sizes=(50,), activation='relu', max_iter=400,
                             random_state=SEED, early_stopping=False)
     explorer.fit(x, x)
-    bundle = {'version': 4, 'vectorizer': vectorizer, 'explorer': explorer, 'verifier': None}
+    char_vectorizer = TfidfVectorizer(analyzer='char', ngram_range=(3, 5), strip_accents='unicode',
+                                      lowercase=True, max_features=2048, dtype=np.float32)
+    char_x = char_vectorizer.fit_transform([a['texto'] for a in articles])
+    char_sim = cosine_similarity(char_x)
+    bundle = {'version': 5, 'vectorizer': vectorizer, 'char_vectorizer': char_vectorizer,
+              'explorer': explorer, 'verifier': None}
     if pairs:
         by_id = {a['id']: i for i, a in enumerate(articles)}
         embeddings = encode(bundle, articles)
@@ -79,7 +86,7 @@ def train(articles, pairs, max_features=512):
             seen.add(key)
             i, j = by_id[left], by_id[right]
             features.append(pair_features(embeddings[i], embeddings[j], x[i], x[j],
-                                          articles[i]['texto'], articles[j]['texto']))
+                                          articles[i]['texto'], articles[j]['texto'], char_sim[i, j]))
             labels.append(int(label))
         if set(labels) != {0, 1}:
             raise ValueError('A verificadora precisa de exemplos relacionados e não relacionados.')
@@ -101,12 +108,21 @@ def suggest(bundle, articles, top_k=3):
     if bundle.get('version', 1) >= 4:
         # Uma única palavra reconhecida não basta para estabelecer contexto.
         recognized = np.asarray(vectors.getnnz(axis=1)).ravel() >= 2
+    if bundle.get('version', 1) >= 5:
+        char_vectors = bundle['char_vectorizer'].transform([a['texto'] for a in articles])
+        char_counts = np.asarray(char_vectors.getnnz(axis=1)).ravel()
+        word_counts = np.asarray(vectors.getnnz(axis=1)).ravel()
+        enough_words = np.array([len(re.findall(r'\b\w{2,}\b', a['texto'])) >= 2 for a in articles])
+        recognized = (word_counts >= 2) | ((word_counts >= 1) & (char_counts >= 4) & enough_words)
     embeddings = encode(bundle, articles)
     dense_vectors = vectors.toarray()
     similarity = cosine_similarity(embeddings)
     lexical_similarity = cosine_similarity(vectors)
     # Combinação fixa, escolhida antes de medir o novo conjunto reservado.
     ranking = 0.3 * similarity + 0.7 * lexical_similarity if bundle.get('version', 1) >= 3 else similarity
+    if bundle.get('version', 1) >= 5:
+        char_similarity = cosine_similarity(char_vectors)
+        ranking = 0.2 * similarity + 0.5 * lexical_similarity + 0.3 * char_similarity
     records = []
     for i, article in enumerate(articles):
         if not recognized[i]:
@@ -122,7 +138,10 @@ def suggest(bundle, articles, top_k=3):
                             'situacao': 'sem candidata com vocabulário reconhecido'})
         for j in candidates:
             verifier = bundle['verifier']
-            if bundle.get('version', 1) >= 3:
+            if bundle.get('version', 1) >= 5:
+                features = pair_features(embeddings[i], embeddings[j], dense_vectors[i], dense_vectors[j],
+                                         articles[i]['texto'], articles[j]['texto'], char_similarity[i, j])
+            elif bundle.get('version', 1) >= 3:
                 features = pair_features(embeddings[i], embeddings[j], dense_vectors[i], dense_vectors[j],
                                          articles[i]['texto'], articles[j]['texto'])
             elif bundle.get('version', 1) >= 2:
