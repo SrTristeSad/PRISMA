@@ -46,6 +46,32 @@ def raw_word_overlap(a, b):
     return token_overlap(raw_tokens(a), raw_tokens(b))
 
 
+def raw_char_grams(tokens):
+    padded = (' ' + token + ' ' for token in tokens)
+    return {word[i:i + 3] for word in padded for i in range(len(word) - 2)}
+
+
+def compact_pair_features(a, b, x, y, raw_a, raw_b, char_similarity):
+    """Indicadores simétricos, independentes das coordenadas latentes individuais."""
+    words_a, words_b = raw_tokens(raw_a), raw_tokens(raw_b)
+    denominator = np.linalg.norm(a) * np.linalg.norm(b)
+    latent = float(a @ b / denominator) if denominator else 0.0
+    lexical_cosine = float(x @ y)
+    lexical_overlap = token_overlap(set(np.flatnonzero(x)), set(np.flatnonzero(y)))
+    years_a = set(re.findall(r'\b(?:19|20)\d{2}\b', raw_a))
+    years_b = set(re.findall(r'\b(?:19|20)\d{2}\b', raw_b))
+    same_year = bool(years_a & years_b)
+    different_years = bool(years_a and years_b and years_a.isdisjoint(years_b))
+    common = len(words_a & words_b)
+    shorter = min(len(words_a), len(words_b))
+    return np.array([
+        latent, lexical_cosine, lexical_overlap, float(same_year),
+        float(different_years), float(char_similarity), token_overlap(words_a, words_b),
+        token_overlap(raw_char_grams(words_a), raw_char_grams(words_b)),
+        common / shorter if shorter else 0.0, common / (common + 3.0)
+    ])
+
+
 def pair_features(a, b, text_a=None, text_b=None, raw_a=None, raw_b=None, char_similarity=None, raw_overlap=None):
     features = np.concatenate((np.abs(a - b), a * b))
     if text_a is None or text_b is None:
@@ -71,7 +97,12 @@ def pair_features(a, b, text_a=None, text_b=None, raw_a=None, raw_b=None, char_s
 def encode(bundle, articles):
     x = bundle['vectorizer'].transform([a['texto'] for a in articles]).toarray()
     # A camada escondida da exploradora é a representação aprendida de 50 neurônios.
-    return np.maximum(0, x @ bundle['explorer'].coefs_[0] + bundle['explorer'].intercepts_[0])
+    bias = bundle['explorer'].intercepts_[0]
+    encoded = np.maximum(0, x @ bundle['explorer'].coefs_[0] + bias)
+    if bundle.get('version', 1) >= 8:
+        # Subtrair a resposta à entrada vazia elimina a similaridade produzida só pelo viés.
+        encoded -= np.maximum(0, bias)
+    return encoded
 
 
 def train(articles, pairs, max_features=512):
@@ -90,7 +121,7 @@ def train(articles, pairs, max_features=512):
                                       lowercase=True, max_features=2048, dtype=np.float32)
     char_x = char_vectorizer.fit_transform([a['texto'] for a in articles])
     char_sim = cosine_similarity(char_x)
-    bundle = {'version': 7, 'vectorizer': vectorizer, 'char_vectorizer': char_vectorizer,
+    bundle = {'version': 8, 'vectorizer': vectorizer, 'char_vectorizer': char_vectorizer,
               'explorer': explorer, 'verifier': None}
     if pairs:
         by_id = {a['id']: i for i, a in enumerate(articles)}
@@ -106,9 +137,8 @@ def train(articles, pairs, max_features=512):
                 raise ValueError('Par repetido: ' + ', '.join(key))
             seen.add(key)
             i, j = by_id[left], by_id[right]
-            features.append(pair_features(embeddings[i], embeddings[j], x[i], x[j],
-                                          articles[i]['texto'], articles[j]['texto'], char_sim[i, j],
-                                          raw_word_overlap(articles[i]['texto'], articles[j]['texto'])))
+            features.append(compact_pair_features(embeddings[i], embeddings[j], x[i], x[j],
+                                                  articles[i]['texto'], articles[j]['texto'], char_sim[i, j]))
             labels.append(int(label))
         if set(labels) != {0, 1}:
             raise ValueError('A verificadora precisa de exemplos relacionados e não relacionados.')
@@ -139,6 +169,8 @@ def suggest(bundle, articles, top_k=3):
     embeddings = encode(bundle, articles)
     dense_vectors = vectors.toarray()
     similarity = cosine_similarity(embeddings)
+    if bundle.get('version', 1) >= 8:
+        similarity = np.clip(similarity, 0, 1)
     lexical_similarity = cosine_similarity(vectors)
     # Combinação por versão; na v7 os ajustes foram medidos na validação de treino.
     ranking = 0.3 * similarity + 0.7 * lexical_similarity if bundle.get('version', 1) >= 3 else similarity
@@ -155,6 +187,11 @@ def suggest(bundle, articles, top_k=3):
                                         for j, b in enumerate(tokens)] for i, a in enumerate(tokens)])
             recognized |= (char_counts >= 4) & shared_context.any(axis=1)
             ranking = 0.15 * similarity + 0.35 * lexical_similarity + 0.25 * char_similarity + 0.25 * raw_similarity
+            if bundle.get('version', 1) >= 8:
+                grams = [raw_char_grams(t) for t in tokens]
+                raw_char_similarity = np.array([[token_overlap(a, b) for b in grams] for a in grams])
+                ranking = (0.15 * similarity + 0.25 * lexical_similarity + 0.20 * char_similarity +
+                           0.20 * raw_similarity + 0.20 * raw_char_similarity)
         if bundle.get('version', 1) >= 6:
             years = [set(re.findall(r'\b(?:19|20)\d{2}\b', a['texto'])) for a in articles]
             for i, year_i in enumerate(years):
@@ -179,7 +216,10 @@ def suggest(bundle, articles, top_k=3):
                             'situacao': 'sem candidata com vocabulário reconhecido'})
         for j in candidates:
             verifier = bundle['verifier']
-            if bundle.get('version', 1) >= 7:
+            if bundle.get('version', 1) >= 8:
+                features = compact_pair_features(embeddings[i], embeddings[j], dense_vectors[i], dense_vectors[j],
+                                                 articles[i]['texto'], articles[j]['texto'], char_similarity[i, j])
+            elif bundle.get('version', 1) >= 7:
                 features = pair_features(embeddings[i], embeddings[j], dense_vectors[i], dense_vectors[j],
                                          articles[i]['texto'], articles[j]['texto'], char_similarity[i, j], raw_similarity[i, j])
             elif bundle.get('version', 1) >= 5:
