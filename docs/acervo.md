@@ -86,3 +86,30 @@ python scripts/acervo.py validar
 O comando valida vínculos e atualiza banco, fila e exportação. Nenhum registro
 entra no treinamento V13 automaticamente. Atribuições editoriais e notas
 de qualidade continuam fora da coleta.
+
+## Triagem neural V13
+
+O workflow **Triagem neural do acervo V13** pode completar títulos pendentes do
+G1, treinar as duas redes com os 142 resumos de treino fixos e comparar os
+candidatos com os resumos do acervo e outros títulos pendentes. A URL idêntica
+é identificada antes da IA; publicidade e playlists conhecidas pela URL são
+separadas, e títulos ausentes/insuficientes não são substituídos por slugs.
+Cada candidato recebe até três sugestões distintas por acontecimento/fonte.
+As sugestões são ordenadas pelo verificador; 0,50 e 0,70 são limiares operacionais
+inalterados. A pontuação não é uma probabilidade calibrada nem uma nota editorial.
+Títulos curtos diferem dos resumos de treinamento: esta execução não mede precisão
+ou revocação porque os novos pares ainda não foram anotados.
+
+```sh
+python -m pip install -r neural/requirements.txt -c neural/constraints-ci.txt
+python scripts/triagem.py --fila data/coleta_pendente.json
+```
+
+O arquivo `triagem/triagem.json` documenta a saída e hashes da fila/acervo. A opção
+publicar salva o relatório e a exportação JS em `data/`, sem alterar o banco
+documental aprovado. Abra `triagem.html` para inspecionar a última triagem publicada.
+O relatório é um snapshot, não atualização em tempo real. A comparação em lote
+está limitada a 500 textos nesta etapa porque o núcleo V13 usa matrizes NxN;
+para escalar será necessário um índice de recuperação de candidatos. Nenhum
+registro pendente é incorporado ao conjunto de treino ou à linha do tempo
+por pontuação neural; a revisão humana existente continua exigida.
