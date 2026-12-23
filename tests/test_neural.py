@@ -21,7 +21,7 @@ class NeuralTests(unittest.TestCase):
         model = train(self.articles, self.pairs)
         self.assertEqual(model['explorer'].hidden_layer_sizes, (50,))
         self.assertEqual(model['verifier'].hidden_layer_sizes, (50,))
-        self.assertEqual(model['version'], 9)
+        self.assertEqual(model['version'], 10)
         self.assertIn('char_vectorizer', model)
         self.assertEqual(model['verifier'].n_features_in_, 10)
         result = suggest(model, self.articles, 1)
@@ -138,6 +138,15 @@ class VocabularyTests(unittest.TestCase):
 
         np.testing.assert_allclose(pair_features(a, b, x, y, 'evento 2019', 'evento 2013', .3, .2),
                                    pair_features(b, a, y, x, 'evento 2013', 'evento 2019', .3, .2))
+
+    def test_independent_sample_does_not_overlap_original(self):
+        original = json.loads((ROOT / 'neural/amostra_real.json').read_text(encoding='utf-8'))
+        independent = load_articles(ROOT / 'neural/amostra_independente.json')
+        self.assertFalse({a['evento'] for a in original} & {a['evento'] for a in independent})
+        self.assertFalse({a['id'] for a in original} & {a['id'] for a in independent})
+        self.assertTrue(all(a['divisao'] == 'teste' and a['fonte'].startswith('https://') for a in independent))
+        self.assertEqual(len(independent), 20)
+        self.assertEqual(len({a['evento'] for a in independent}), 10)
 
     def test_real_events_do_not_leak_between_splits(self):
         data = json.loads((ROOT / 'neural/amostra_real.json').read_text(encoding='utf-8'))
