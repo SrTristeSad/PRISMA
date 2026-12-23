@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'neural'))
-from prisma_neural import load_articles, suggest, train, pair_features, raw_word_overlap
+from prisma_neural import load_articles, suggest, train, pair_features, raw_word_overlap, compact_pair_features, encode
 import numpy as np
 
 
@@ -21,8 +21,9 @@ class NeuralTests(unittest.TestCase):
         model = train(self.articles, self.pairs)
         self.assertEqual(model['explorer'].hidden_layer_sizes, (50,))
         self.assertEqual(model['verifier'].hidden_layer_sizes, (50,))
-        self.assertEqual(model['version'], 7)
+        self.assertEqual(model['version'], 8)
         self.assertIn('char_vectorizer', model)
+        self.assertEqual(model['verifier'].n_features_in_, 10)
         result = suggest(model, self.articles, 1)
         self.assertEqual(len(result), 4)
         self.assertTrue(all(0 <= row['pontuacao_verificadora'] <= 1 for row in result))
@@ -87,6 +88,24 @@ class VocabularyTests(unittest.TestCase):
         self.assertEqual(row['candidata'], 'a')
         self.assertIn('vocabulário limitado', row['aviso'])
         self.assertIsNone(row['pontuacao_verificadora'])
+
+    def test_compact_features_are_finite_and_symmetric(self):
+        a, b = np.array([0.1, -0.3]), np.array([0.4, 0.2])
+        x, y = np.array([1., 0., 0.]), np.array([0.6, 0.8, 0.])
+        left, right = 'prevenção 2019', 'prevencao 2020'
+        f = compact_pair_features(a, b, x, y, left, right, .3)
+        self.assertEqual(f.shape, (10,))
+        np.testing.assert_allclose(f, compact_pair_features(b, a, y, x, right, left, .3))
+        self.assertEqual(f[4], 1.0)
+        z = np.zeros(2)
+        empty = compact_pair_features(z, z, z, z, 'de um', 'de um', 0)
+        np.testing.assert_array_equal(empty, np.zeros(10))
+
+    def test_empty_vocabulary_has_zero_embedding(self):
+        articles = load_articles(ROOT / 'neural/exemplo_noticias.json')
+        model = train(articles, [])
+        embedding = encode(model, [{'id': 'x', 'texto': 'xilofone quasar'}])
+        np.testing.assert_array_equal(embedding, np.zeros((1, 50)))
 
     def test_pair_features_are_symmetric(self):
         a, b = np.array([0.1, 0.3]), np.array([0.4, 0.2])
