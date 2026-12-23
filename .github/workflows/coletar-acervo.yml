@@ -1,6 +1,9 @@
 name: Coletar acervo PRISMA
 
 on:
+  push:
+    paths:
+      - '.github/workflows/coletar-acervo.yml'
   workflow_dispatch:
     inputs:
       modo:
@@ -54,13 +57,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      MODO: ${{ inputs.modo || 'enriquecer' }}
-      VEICULO: ${{ inputs.veiculo || 'memoriaglobo.globo.com' }}
+      MODO: ${{ inputs.modo || 'descobrir' }}
+      VEICULO: ${{ inputs.veiculo || 'g1.globo.com' }}
       INICIO: ${{ inputs.inicio || '2000-01-01' }}
       FIM: ${{ inputs.fim }}
       SETOR: ${{ inputs.setor || 'todos' }}
       LIMITE: ${{ inputs.limite || '25' }}
-      REQUISICOES: ${{ inputs.requisicoes || '8' }}
+      REQUISICOES: ${{ inputs.requisicoes || '12' }}
       SEM_DATA: ${{ inputs.incluir_sem_data || github.event_name == 'push' }}
       URL_SELECIONADA: ${{ inputs.url }}
       PUBLICAR: ${{ inputs.publicar_fila }}
