@@ -1,0 +1,354 @@
+[
+  {
+    "id": "argentina-copa-2022-1",
+    "evento": "argentina-copa-2022",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "A Argentina venceu a França na disputa de pênaltis após empate em três gols na final da Copa do Mundo de 2022.",
+    "fonte": "https://ge.globo.com/futebol/copa-do-mundo/noticia/2022/12/18/jornais-repercutem-o-tricampeonato-mundial-da-argentina.ghtml"
+  },
+  {
+    "id": "argentina-copa-2022-2",
+    "evento": "argentina-copa-2022",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "Lionel Messi levantou a taça do mundial no Catar, encerrando a espera argentina pelo terceiro título, em uma decisão diante dos franceses.",
+    "fonte": "https://ge.globo.com/rj/copa-do-mundo/noticia/2022/12/18/artilheiros-da-copa-do-mundo-2022-mbappe-faz-hat-trick-na-final-e-lidera.ghtml"
+  },
+  {
+    "id": "espanha-copa-feminina-2023-1",
+    "evento": "espanha-copa-feminina-2023",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "A seleção espanhola superou a Inglaterra por um gol na final do Mundial feminino de 2023, garantindo sua primeira taça.",
+    "fonte": "https://ge.globo.com/futebol/copa-do-mundo-feminina/noticia/2023/08/20/copa-feminina-espanha-conquista-primeiro-titulo-mundial-na-historia-veja-todas-as-campeas.ghtml"
+  },
+  {
+    "id": "espanha-copa-feminina-2023-2",
+    "evento": "espanha-copa-feminina-2023",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "Na terceira participação da Espanha na Copa do Mundo de futebol feminino, as jogadoras terminaram campeãs após derrotar as inglesas na decisão.",
+    "fonte": "https://ge.globo.com/futebol/copa-do-mundo-feminina/noticia/2023/08/20/copa-feminina-espanha-conquista-primeiro-titulo-mundial-na-historia-veja-todas-as-campeas.ghtml"
+  },
+  {
+    "id": "rayssa-bronze-paris-2024-1",
+    "evento": "rayssa-bronze-paris-2024",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "No skate street dos Jogos de Paris, Rayssa Leal encerrou a competição de 2024 na terceira posição, após melhorar sua pontuação na última manobra.",
+    "fonte": "https://ge.globo.com/olimpiadas/noticia/2024/07/28/rayssa-leal-faz-historia-outra-vez-e-conquista-o-bronze-no-skate-street-das-olimpiadas-de-paris.ghtml"
+  },
+  {
+    "id": "rayssa-bronze-paris-2024-2",
+    "evento": "rayssa-bronze-paris-2024",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "A skatista brasileira voltou ao pódio olímpico aos 16 anos, conquistando a medalha de bronze na prova de rua da capital francesa.",
+    "fonte": "https://ge.globo.com/olimpiadas/noticia/2024/07/28/rayssa-leal-faz-historia-outra-vez-e-conquista-o-bronze-no-skate-street-das-olimpiadas-de-paris.ghtml"
+  },
+  {
+    "id": "volei-ouro-rio-2016-1",
+    "evento": "volei-ouro-rio-2016",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "O time brasileiro masculino de vôlei derrotou a Itália por três sets a zero na decisão dos Jogos Olímpicos do Rio de 2016.",
+    "fonte": "https://ge.globo.com/olimpiadas/noticia/2016/08/7-ouros-6-pratas-e-6-bronzes-confira-o-resumo-das-medalhas-do-brasil-no-rio.html"
+  },
+  {
+    "id": "volei-ouro-rio-2016-2",
+    "evento": "volei-ouro-rio-2016",
+    "divisao": "treino",
+    "setor": "esporte",
+    "texto": "Com Bernardinho no comando, a seleção de voleibol conquistou sua terceira medalha dourada olímpica diante dos italianos.",
+    "fonte": "https://ge.globo.com/olimpiadas/noticia/tbt-olimpico-na-vespera-dos-jogos-de-toquio-relembre-os-sete-ouros-do-brasil-na-rio-2016.ghtml"
+  },
+  {
+    "id": "cannes-moura-2025-1",
+    "evento": "cannes-moura-2025",
+    "divisao": "treino",
+    "setor": "cultura",
+    "texto": "Wagner Moura recebeu o prêmio de interpretação masculina em Cannes de 2025 pela atuação no longa O Agente Secreto.",
+    "fonte": "https://gshow.globo.com/cultura-pop/filmes/noticia/festival-de-cannes-2025-wagner-moura-leva-o-premio-de-melhor-ator-por-o-agente-secreto.ghtml"
+  },
+  {
+    "id": "cannes-moura-2025-2",
+    "evento": "cannes-moura-2025",
+    "divisao": "treino",
+    "setor": "cultura",
+    "texto": "O festival francês premiou o ator brasileiro pelo papel no filme dirigido por Kleber Mendonça Filho, que o representou na cerimônia.",
+    "fonte": "https://gshow.globo.com/cultura-pop/filmes/noticia/festival-de-cannes-2025-wagner-moura-leva-o-premio-de-melhor-ator-por-o-agente-secreto.ghtml"
+  },
+  {
+    "id": "central-brasil-globo-ouro-1999-1",
+    "evento": "central-brasil-globo-ouro-1999",
+    "divisao": "treino",
+    "setor": "cultura",
+    "texto": "Central do Brasil venceu a categoria de filme em língua estrangeira do Globo de Ouro em 1999.",
+    "fonte": "https://gshow.globo.com/google/amp/cultura-pop/filmes/globo-de-ouro/2026/noticia/ainda-estou-aqui-e-mais-classicos-do-globo-de-ouro-que-voce-pode-ver-no-globoplay.ghtml"
+  },
+  {
+    "id": "central-brasil-globo-ouro-1999-2",
+    "evento": "central-brasil-globo-ouro-1999",
+    "divisao": "treino",
+    "setor": "cultura",
+    "texto": "O longa brasileiro protagonizado por Fernanda Montenegro conquistou uma premiação internacional de cinema; a atriz concorreu separadamente na categoria dramática.",
+    "fonte": "https://gshow.globo.com/google/amp/cultura-pop/filmes/globo-de-ouro/2026/noticia/ainda-estou-aqui-e-mais-classicos-do-globo-de-ouro-que-voce-pode-ver-no-globoplay.ghtml"
+  },
+  {
+    "id": "madonna-copacabana-2024-1",
+    "evento": "madonna-copacabana-2024",
+    "divisao": "treino",
+    "setor": "cultura",
+    "texto": "Madonna programou a apresentação de encerramento da Celebration Tour para a praia de Copacabana, no Rio, em 4 de maio de 2024.",
+    "fonte": "https://gshow.globo.com/cultura-pop/noticia/dj-diplo-abre-a-noite-de-shows-em-copacabana-para-madonna.ghtml"
+  },
+  {
+    "id": "madonna-copacabana-2024-2",
+    "evento": "madonna-copacabana-2024",
+    "divisao": "treino",
+    "setor": "cultura",
+    "texto": "O público carioca acompanhou a abertura musical com o DJ Diplo antes da atração principal da turnê da cantora americana.",
+    "fonte": "https://gshow.globo.com/cultura-pop/noticia/dj-diplo-abre-a-noite-de-shows-em-copacabana-para-madonna.ghtml"
+  },
+  {
+    "id": "gaga-copacabana-2025-1",
+    "evento": "gaga-copacabana-2025",
+    "divisao": "treino",
+    "setor": "cultura",
+    "texto": "Lady Gaga voltou ao Brasil após um intervalo de treze anos para se apresentar nas areias de Copacabana em maio de 2025.",
+    "fonte": "https://gshow.globo.com/cultura-pop/musica/show-da-lady-gaga/noticia/choro-emocao-e-declaracao-de-amor-ao-brasil-veja-tudo-o-que-rolou-no-show-de-lady-gaga-em-copacabana.ghtml"
+  },
+  {
+    "id": "gaga-copacabana-2025-2",
+    "evento": "gaga-copacabana-2025",
+    "divisao": "treino",
+    "setor": "cultura",
+    "texto": "O megashow gratuito da artista americana no Rio de Janeiro foi preparado para 3 de maio, com a montagem de uma estrutura na praia.",
+    "fonte": "https://gshow.globo.com/cultura-pop/musica/show-da-lady-gaga/noticia/lady-gaga-palco-para-o-show-da-cantora-em-copacabana-comeca-a-ser-montado.ghtml"
+  },
+  {
+    "id": "pni-50-anos-2023-1",
+    "evento": "pni-50-anos-2023",
+    "divisao": "treino",
+    "setor": "saude",
+    "texto": "Em 2023, o Jornal Hoje exibiu reportagens pelos cinquenta anos do Programa Nacional de Imunizações, criado em 1973.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-hoje/series/noticia/series-do-jh-sobre-saude.ghtml"
+  },
+  {
+    "id": "pni-50-anos-2023-2",
+    "evento": "pni-50-anos-2023",
+    "divisao": "treino",
+    "setor": "saude",
+    "texto": "A série de saúde revisitou a trajetória da vacinação pública brasileira, entrevistando pesquisadores e discutindo a queda de cobertura vacinal.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-hoje/series/noticia/series-do-jh-sobre-saude.ghtml"
+  },
+  {
+    "id": "h1n1-pandemia-2009-1",
+    "evento": "h1n1-pandemia-2009",
+    "divisao": "treino",
+    "setor": "saude",
+    "texto": "O surto do vírus influenza A H1N1 identificado no México em 2009 se espalhou internacionalmente e tornou-se uma pandemia.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/pandemia-da-gripe-h1n1-2009/noticia/pandemia-da-gripe-h1n1-2009.ghtml"
+  },
+  {
+    "id": "h1n1-pandemia-2009-2",
+    "evento": "h1n1-pandemia-2009",
+    "divisao": "treino",
+    "setor": "saude",
+    "texto": "A disseminação da gripe inicialmente chamada de suína mobilizou autoridades sanitárias; o Brasil iniciou uma campanha de vacinação em 2010.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/pandemia-da-gripe-h1n1-2009/noticia/pandemia-da-gripe-h1n1-2009.ghtml"
+  },
+  {
+    "id": "fila-transplante-incor-2008-1",
+    "evento": "fila-transplante-incor-2008",
+    "divisao": "treino",
+    "setor": "saude",
+    "texto": "Em 2008, a estreia do Profissão Repórter como programa independente acompanhou pacientes na espera por transplantes cardíacos no InCor.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/profissao-reporter/noticia/primeira-temporada.ghtml"
+  },
+  {
+    "id": "fila-transplante-incor-2008-2",
+    "evento": "fila-transplante-incor-2008",
+    "divisao": "treino",
+    "setor": "saude",
+    "texto": "A equipe jornalística registrou o percurso de uma cirurgia de transplante do coração em São Paulo, desde a autorização da doação até a implantação.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/profissao-reporter/noticia/primeira-temporada.ghtml"
+  },
+  {
+    "id": "plano-collor-1990-1",
+    "evento": "plano-collor-1990",
+    "divisao": "treino",
+    "setor": "economia",
+    "texto": "O plano econômico anunciado em 1990 pelo governo Collor limitou os saques bancários e reteve valores de aplicações financeiras.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/plano-collor/noticia/plano-collor.ghtml"
+  },
+  {
+    "id": "plano-collor-1990-2",
+    "evento": "plano-collor-1990",
+    "divisao": "treino",
+    "setor": "economia",
+    "texto": "Após o feriado dos bancos, a população descobriu que o dinheiro acima de determinado limite permaneceria temporariamente bloqueado no Banco Central.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/plano-collor/noticia/plano-collor.ghtml"
+  },
+  {
+    "id": "plano-cruzado-1986-1",
+    "evento": "plano-cruzado-1986",
+    "divisao": "treino",
+    "setor": "economia",
+    "texto": "O governo Sarney lançou em 1986 o Plano Cruzado, que criou uma nova moeda e congelou preços e salários para combater a inflação.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/plano-cruzado/noticia/plano-cruzado.ghtml"
+  },
+  {
+    "id": "plano-cruzado-1986-2",
+    "evento": "plano-cruzado-1986",
+    "divisao": "treino",
+    "setor": "economia",
+    "texto": "As medidas conduzidas por Dílson Funaro substituíram o cruzeiro e incentivaram a fiscalização de comerciantes que aumentavam valores.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/plano-cruzado/noticia/plano-cruzado.ghtml"
+  },
+  {
+    "id": "rio92-conferencia-1992-1",
+    "evento": "rio92-conferencia-1992",
+    "divisao": "treino",
+    "setor": "ambiente",
+    "texto": "A conferência mundial de meio ambiente de 1992 reuniu representantes de 178 países no Rio de Janeiro para discutir políticas de proteção ambiental.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-hoje/coberturas/noticia/rio-92.ghtml"
+  },
+  {
+    "id": "rio92-conferencia-1992-2",
+    "evento": "rio92-conferencia-1992",
+    "divisao": "treino",
+    "setor": "ambiente",
+    "texto": "Durante a Rio-92, delegações das Nações Unidas debateram desenvolvimento e preservação da natureza, com cobertura dos telejornais a partir do Riocentro.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-hoje/coberturas/noticia/rio-92.ghtml"
+  },
+  {
+    "id": "rio20-conferencia-2012-1",
+    "evento": "rio20-conferencia-2012",
+    "divisao": "treino",
+    "setor": "ambiente",
+    "texto": "Em junho de 2012, a conferência Rio+20 reuniu dirigentes internacionais para renovar acordos relacionados ao desenvolvimento sustentável.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-nacional/reportagens-e-entrevistas/noticia/rio20.ghtml"
+  },
+  {
+    "id": "rio20-conferencia-2012-2",
+    "evento": "rio20-conferencia-2012",
+    "divisao": "treino",
+    "setor": "ambiente",
+    "texto": "Os participantes do encontro das Nações Unidas no Rio discutiram como financiar políticas econômicas voltadas à preservação ambiental.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-nacional/reportagens-e-entrevistas/noticia/rio20.ghtml"
+  },
+  {
+    "id": "apollo11-lua-1969-1",
+    "evento": "apollo11-lua-1969",
+    "divisao": "treino",
+    "setor": "ciencia",
+    "texto": "Neil Armstrong pisou na superfície lunar em julho de 1969 durante a missão Apollo 11 dos Estados Unidos.",
+    "fonte": "https://memoriaglobo.globo.com/google/amp/jornalismo/coberturas/chegada-do-homem-a-lua/noticia/chegada-do-homem-a-lua.ghtml"
+  },
+  {
+    "id": "apollo11-lua-1969-2",
+    "evento": "apollo11-lua-1969",
+    "divisao": "treino",
+    "setor": "ciencia",
+    "texto": "A chegada dos primeiros astronautas à Lua foi acompanhada mundialmente por transmissão televisiva via satélite no contexto da corrida espacial.",
+    "fonte": "https://memoriaglobo.globo.com/google/amp/jornalismo/coberturas/chegada-do-homem-a-lua/noticia/chegada-do-homem-a-lua.ghtml"
+  },
+  {
+    "id": "goiania-radiacao-1987-1",
+    "evento": "goiania-radiacao-1987",
+    "divisao": "treino",
+    "setor": "ciencia",
+    "texto": "Em 1987, a contaminação radioativa em Goiânia mobilizou autoridades sanitárias, especialistas em radiação e equipes médicas.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/acidente-radioativo-em-goiania-cesio-137/noticia/acidente-radioativo-em-goiania-cesio-137.ghtml"
+  },
+  {
+    "id": "goiania-radiacao-1987-2",
+    "evento": "goiania-radiacao-1987",
+    "divisao": "treino",
+    "setor": "ciencia",
+    "texto": "O acidente com césio em Goiás motivou isolamento de locais afetados e encaminhamento de pacientes para atendimento especializado.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/acidente-radioativo-em-goiania-cesio-137/noticia/acidente-radioativo-em-goiania-cesio-137.ghtml"
+  },
+  {
+    "id": "constituicao-1988-1",
+    "evento": "constituicao-1988",
+    "divisao": "treino",
+    "setor": "instituicoes",
+    "texto": "A Assembleia Nacional Constituinte, presidida por Ulysses Guimarães, elaborou a Constituição promulgada em outubro de 1988.",
+    "fonte": "https://memoriaglobo.globo.com/google/amp/jornalismo/coberturas/promulgacao-da-constituicao-de-1988/noticia/promulgacao-da-constituicao-de-1988.ghtml"
+  },
+  {
+    "id": "constituicao-1988-2",
+    "evento": "constituicao-1988",
+    "divisao": "treino",
+    "setor": "instituicoes",
+    "texto": "Com a aprovação de uma nova carta constitucional, o Congresso marcou a consolidação da redemocratização brasileira após o regime militar.",
+    "fonte": "https://memoriaglobo.globo.com/google/amp/jornalismo/coberturas/promulgacao-da-constituicao-de-1988/noticia/promulgacao-da-constituicao-de-1988.ghtml"
+  },
+  {
+    "id": "muro-berlim-1989-1",
+    "evento": "muro-berlim-1989",
+    "divisao": "treino",
+    "setor": "internacional",
+    "texto": "A abertura dos postos de fronteira entre as duas Alemanhas em novembro de 1989 marcou a queda do Muro de Berlim.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/crise-no-leste-europeu/noticia/crise-no-leste-europeu.ghtml"
+  },
+  {
+    "id": "muro-berlim-1989-2",
+    "evento": "muro-berlim-1989",
+    "divisao": "treino",
+    "setor": "internacional",
+    "texto": "Manifestações populares e a saída de cidadãos do lado oriental pressionaram por mudanças que removeram uma divisão simbólica da Guerra Fria.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/crise-no-leste-europeu/noticia/crise-no-leste-europeu.ghtml"
+  },
+  {
+    "id": "tv-digital-brasil-2007-1",
+    "evento": "tv-digital-brasil-2007",
+    "divisao": "treino",
+    "setor": "tecnologia",
+    "texto": "Em dezembro de 2007 ocorreu o lançamento do sistema brasileiro de televisão digital, seguido de uma reportagem em alta definição no Fantástico.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/fantastico/reportagens/noticia/alto-do-xingu-em-hd.ghtml"
+  },
+  {
+    "id": "tv-digital-brasil-2007-2",
+    "evento": "tv-digital-brasil-2007",
+    "divisao": "treino",
+    "setor": "tecnologia",
+    "texto": "As novas transmissões em HDTV permitiram mostrar imagens da festa indígena do pequi no Alto Xingu, com adaptação técnica dos formatos de imagem.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/fantastico/reportagens/noticia/alto-do-xingu-em-hd.ghtml"
+  },
+  {
+    "id": "projeto-educacao-2005-1",
+    "evento": "projeto-educacao-2005",
+    "divisao": "treino",
+    "setor": "educacao",
+    "texto": "Em 2005, a Globo Nordeste iniciou o Projeto Educação para transmitir reportagens que explicavam conteúdos cobrados em provas universitárias.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/netv/quadros-e-colunas/noticia/projeto-educacao.ghtml"
+  },
+  {
+    "id": "projeto-educacao-2005-2",
+    "evento": "projeto-educacao-2005",
+    "divisao": "treino",
+    "setor": "educacao",
+    "texto": "Os telejornais locais de Pernambuco divulgaram aulas e responderam dúvidas de estudantes por telefone e internet no âmbito do projeto educacional.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/netv/quadros-e-colunas/noticia/projeto-educacao.ghtml"
+  },
+  {
+    "id": "ponte-rio-niteroi-35-2009-1",
+    "evento": "ponte-rio-niteroi-35-2009",
+    "divisao": "treino",
+    "setor": "infraestrutura",
+    "texto": "Uma série do Bom Dia Brasil em 2009 marcou os 35 anos da Ponte Rio-Niterói e investigou sua manutenção.",
+    "fonte": "https://memoriaglobo.globo.com/perfil/toninho-marins/noticia/toninho-marins.ghtml"
+  },
+  {
+    "id": "ponte-rio-niteroi-35-2009-2",
+    "evento": "ponte-rio-niteroi-35-2009",
+    "divisao": "treino",
+    "setor": "infraestrutura",
+    "texto": "Repórteres visitaram o vão central e estruturas internas da ponte fluminense para revelar como a equipe cuidava da infraestrutura.",
+    "fonte": "https://memoriaglobo.globo.com/perfil/toninho-marins/noticia/toninho-marins.ghtml"
+  }
+]
