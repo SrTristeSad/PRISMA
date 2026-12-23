@@ -1,0 +1,6 @@
+[
+  {"a":"demo-1", "b":"demo-2", "relacionadas":true},
+  {"a":"demo-3", "b":"demo-4", "relacionadas":true},
+  {"a":"demo-1", "b":"demo-3", "relacionadas":false},
+  {"a":"demo-2", "b":"demo-4", "relacionadas":false}
+]
