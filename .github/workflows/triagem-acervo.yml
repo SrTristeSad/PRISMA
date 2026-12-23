@@ -1,6 +1,9 @@
 name: Triagem neural do acervo V13
 
 on:
+  push:
+    paths:
+      - '.github/workflows/triagem-acervo.yml'
   workflow_dispatch:
     inputs:
       enriquecer:
@@ -49,15 +52,18 @@ jobs:
           fila=data/coleta_pendente.json
           if [ -f coleta/pendentes.json ]; then fila=coleta/pendentes.json; fi
           python scripts/triagem.py --fila "$fila"
+      - name: Comparar filtro contextual em amostras reservadas
+        run: python scripts/avaliar_contexto.py
       - name: Persistir somente fila e relatorio experimental
         if: ${{ inputs.publicar == true }}
         run: |
           if [ -f coleta/pendentes.json ]; then cp coleta/pendentes.json data/coleta_pendente.json; fi
           cp triagem/triagem.json data/triagem.json
           cp triagem/triagem.js data/triagem.js
+          cp triagem/avaliacao_contexto.json data/avaliacao_contexto.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/coleta_pendente.json data/triagem.json data/triagem.js
+          git add data/coleta_pendente.json data/triagem.json data/triagem.js data/avaliacao_contexto.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "PRISMA: atualizar triagem experimental"
           git push
