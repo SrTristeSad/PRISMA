@@ -3,6 +3,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,13 +21,25 @@ class NeuralTests(unittest.TestCase):
         model = train(self.articles, self.pairs)
         self.assertEqual(model['explorer'].hidden_layer_sizes, (50,))
         self.assertEqual(model['verifier'].hidden_layer_sizes, (50,))
-        self.assertEqual(model['version'], 5)
+        self.assertEqual(model['version'], 6)
         self.assertIn('char_vectorizer', model)
         result = suggest(model, self.articles, 1)
         self.assertEqual(len(result), 4)
         self.assertTrue(all(0 <= row['pontuacao_verificadora'] <= 1 for row in result))
         no_verifier = train(self.articles, [])
         self.assertIsNone(suggest(no_verifier, self.articles, 1)[0]['pontuacao_verificadora'])
+
+    def test_verifier_runs_in_batch_and_warns_about_different_years(self):
+        model = train(self.articles, self.pairs)
+        articles = [dict(self.articles[0], texto=self.articles[0]['texto'] + ' 2019'),
+                    dict(self.articles[1], texto=self.articles[1]['texto'] + ' 2020'),
+                    self.articles[2]]
+        with patch.object(model['verifier'], 'predict_proba', wraps=model['verifier'].predict_proba) as predict:
+            result = suggest(model, articles, 2)
+            self.assertEqual(predict.call_count, 1)
+        conflicting = next(r for r in result if r['origem'] == articles[0]['id'] and r['candidata'] == articles[1]['id'])
+        self.assertIn('anos distintos', conflicting['aviso'])
+        self.assertIsNotNone(conflicting['pontuacao_verificadora'])
 
     def test_rejects_invalid_labels_and_pairs(self):
         with self.assertRaises(ValueError):
