@@ -1,10 +1,128 @@
 [
- {"id":"brum-1","evento":"brumadinho-2019","divisao":"treino","texto":"Barragem de rejeitos da Vale rompe em Brumadinho em janeiro de 2019, atingindo trabalhadores e comunidades; bombeiros iniciam buscas.","fonte":"https://memoriaglobo.globo.com/jornalismo/coberturas/noticia/tragedia-em-brumadinho-mg.ghtml"},
- {"id":"brum-2","evento":"brumadinho-2019","divisao":"treino","texto":"Rompimento da barragem da Vale em Brumadinho em 2019 mobiliza equipes de resgate e atinge instalações da mineradora.","fonte":"https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-hoje/coberturas/noticia/brumadinho.ghtml"},
- {"id":"covid-1","evento":"covid-2020","divisao":"treino","texto":"Pandemia de covid-19 se espalha pelo mundo em 2020; telejornal acompanha medidas de prevenção e vacinação.","fonte":"https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-hoje/coberturas/noticia/pandemia-da-covid-19.ghtml"},
- {"id":"covid-2","evento":"covid-2020","divisao":"treino","texto":"Cobertura jornalística da pandemia de coronavírus apresenta informações de saúde, prevenção e dados sobre casos no Brasil.","fonte":"https://memoriaglobo.globo.com/jornalismo/coberturas/noticia/pandemia-de-covid-19.ghtml"},
- {"id":"mari-1","evento":"mariana-2015","divisao":"teste","texto":"Barragem da Samarco rompe em Mariana em 2015, destruindo Bento Rodrigues e afetando moradores com rejeitos de mineração.","fonte":"https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/mgtv/noticia/tragedia-em-mariana.ghtml"},
- {"id":"mari-2","evento":"mariana-2015","divisao":"teste","texto":"Desastre em Mariana: rompimento de barragem da Samarco despeja lama sobre comunidades e leva bombeiros a buscar vítimas.","fonte":"https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-da-globo/reportagens-e-entrevistas/noticia/tragedia-em-mariana.ghtml"},
- {"id":"sul-1","evento":"enchentes-rs-2024","divisao":"teste","texto":"Chuvas e enchentes no Rio Grande do Sul em 2024 atingem moradores, cidades e estradas; equipes registram resgates.","fonte":"https://memoriaglobo.globo.com/jornalismo/coberturas/enchentes-no-rs-2024/noticia/enchentes-no-rs-2024.ghtml"},
- {"id":"sul-2","evento":"enchentes-rs-2024","divisao":"teste","texto":"Em 2024, enchentes no Rio Grande do Sul atingem municípios e exigem resgates após chuvas intensas.","fonte":"https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/hora-um/noticia/coberturas.ghtml"}
+  {
+    "id": "brum-1",
+    "evento": "brumadinho-2019",
+    "divisao": "treino",
+    "texto": "Barragem de rejeitos da Vale rompe em Brumadinho em janeiro de 2019, atingindo trabalhadores e comunidades; bombeiros iniciam buscas.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/noticia/tragedia-em-brumadinho-mg.ghtml"
+  },
+  {
+    "id": "brum-2",
+    "evento": "brumadinho-2019",
+    "divisao": "treino",
+    "texto": "Rompimento da barragem da Vale em Brumadinho em 2019 mobiliza equipes de resgate e atinge instalações da mineradora.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-hoje/coberturas/noticia/brumadinho.ghtml"
+  },
+  {
+    "id": "covid-1",
+    "evento": "covid-2020",
+    "divisao": "treino",
+    "texto": "Pandemia de covid-19 se espalha pelo mundo em 2020; telejornal acompanha medidas de prevenção e vacinação.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-hoje/coberturas/noticia/pandemia-da-covid-19.ghtml"
+  },
+  {
+    "id": "covid-2",
+    "evento": "covid-2020",
+    "divisao": "treino",
+    "texto": "Cobertura jornalística da pandemia de coronavírus apresenta informações de saúde, prevenção e dados sobre casos no Brasil.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/noticia/pandemia-de-covid-19.ghtml"
+  },
+  {
+    "id": "mari-1",
+    "evento": "mariana-2015",
+    "divisao": "teste",
+    "texto": "Barragem da Samarco rompe em Mariana em 2015, destruindo Bento Rodrigues e afetando moradores com rejeitos de mineração.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/mgtv/noticia/tragedia-em-mariana.ghtml"
+  },
+  {
+    "id": "mari-2",
+    "evento": "mariana-2015",
+    "divisao": "teste",
+    "texto": "Desastre em Mariana: rompimento de barragem da Samarco despeja lama sobre comunidades e leva bombeiros a buscar vítimas.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-da-globo/reportagens-e-entrevistas/noticia/tragedia-em-mariana.ghtml"
+  },
+  {
+    "id": "sul-1",
+    "evento": "enchentes-rs-2024",
+    "divisao": "teste",
+    "texto": "Chuvas e enchentes no Rio Grande do Sul em 2024 atingem moradores, cidades e estradas; equipes registram resgates.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/enchentes-no-rs-2024/noticia/enchentes-no-rs-2024.ghtml"
+  },
+  {
+    "id": "sul-2",
+    "evento": "enchentes-rs-2024",
+    "divisao": "teste",
+    "texto": "Em 2024, enchentes no Rio Grande do Sul atingem municípios e exigem resgates após chuvas intensas.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/hora-um/noticia/coberturas.ghtml"
+  },
+  {
+    "id": "serra-1",
+    "evento": "serrana-2011",
+    "divisao": "treino",
+    "texto": "Chuvas na região serrana do Rio de Janeiro em 2011 causam enchentes e deslizamentos, com resgates em municípios atingidos.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/chuvas-na-regiao-serrana-rj/noticia/chuvas-na-regiao-serrana-rj.ghtml"
+  },
+  {
+    "id": "serra-2",
+    "evento": "serrana-2011",
+    "divisao": "treino",
+    "texto": "Em 2011, temporal provoca enchentes e deslizamentos na região serrana fluminense; Teresópolis recebe donativos.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/rjtv/coberturas/noticia/chuvas-na-regiao-serrana.ghtml"
+  },
+  {
+    "id": "rio-1",
+    "evento": "rio-2010",
+    "divisao": "treino",
+    "texto": "Chuvas de abril de 2010 causam enchentes e deslizamentos na região metropolitana do Rio; bombeiros resgatam vítimas em Niterói.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/coberturas/enchentes-no-rio-2010/noticia/enchentes-no-rio-2010.ghtml"
+  },
+  {
+    "id": "rio-2",
+    "evento": "rio-2010",
+    "divisao": "treino",
+    "texto": "Em abril de 2010, temporal no Rio provoca deslizamento no Morro do Bumba, em Niterói, e mobiliza equipes de resgate.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-nacional/reportagens-e-entrevistas/noticia/enchentes-no-rio-e-deslizamento-no-morro-do-bumba.ghtml"
+  },
+  {
+    "id": "pe-1",
+    "evento": "pe-2010",
+    "divisao": "treino",
+    "texto": "Enchentes de junho de 2010 afetam Pernambuco e Alagoas; cidades decretam calamidade e moradores ficam desabrigados.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/netv/coberturas/noticia/enchentes-de-2010.ghtml"
+  },
+  {
+    "id": "pe-2",
+    "evento": "pe-2010",
+    "divisao": "treino",
+    "texto": "Em 2010, cheias dos rios atingem municípios de Pernambuco; equipes de televisão acompanham os moradores afetados.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/bom-dia-pernambuco/noticia/coberturas.ghtml"
+  },
+  {
+    "id": "chap-1",
+    "evento": "chapecoense-2016",
+    "divisao": "treino",
+    "texto": "Em 2016, avião que transportava a delegação da Chapecoense cai perto de Medellín; jornalistas e jogadores estavam a bordo.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-hoje/coberturas/noticia/tragedia-da-chapecoense.ghtml"
+  },
+  {
+    "id": "chap-2",
+    "evento": "chapecoense-2016",
+    "divisao": "treino",
+    "texto": "Queda de avião da Chapecoense na Colômbia em novembro de 2016 mata jogadores e profissionais de imprensa.",
+    "fonte": "https://memoriaglobo.globo.com/esporte/telejornais-e-programas/esporte-espetacular/reportagens/noticia/tragedia-na-chapecoense.ghtml"
+  },
+  {
+    "id": "ninho-1",
+    "evento": "ninho-2019",
+    "divisao": "teste",
+    "texto": "Incêndio em fevereiro de 2019 atinge alojamento de jovens atletas do Flamengo no centro de treinamento Ninho do Urubu.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/bom-dia-brasil/noticia/incendio-no-ninho-do-urubu.ghtml"
+  },
+  {
+    "id": "ninho-2",
+    "evento": "ninho-2019",
+    "divisao": "teste",
+    "texto": "Fogo no Ninho do Urubu, centro de treinamento do Flamengo no Rio, causa mortes de atletas da base em 2019.",
+    "fonte": "https://memoriaglobo.globo.com/jornalismo/jornalismo-e-telejornais/jornal-hoje/coberturas/noticia/incendio-no-ninho-do-urubu.ghtml"
+  }
 ]
