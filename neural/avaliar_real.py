@@ -9,12 +9,14 @@ from pathlib import Path
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
 import prisma_neural
+from dados_treino import training_data
 
 
 def main():
     parser = argparse.ArgumentParser(description='Avaliação experimental com fontes documentadas')
     parser.add_argument('--modelo', help='Salvar modelo treinado em caminho local confiável')
     parser.add_argument('--teste-externo', type=Path, help='JSON independente, somente com textos de teste')
+    parser.add_argument('--treino-ampliado', type=Path, help='Amostra adicional, exclusiva de treino')
     parser.add_argument('--referencia', type=Path, help='Módulo Python local confiável de uma versão anterior')
     args = parser.parse_args()
     implementation = prisma_neural
@@ -24,15 +26,15 @@ def main():
         spec.loader.exec_module(implementation)
     strong_threshold = implementation.STRONG_THRESHOLD
     samples = json.loads((Path(__file__).parent / 'amostra_real.json').read_text(encoding='utf-8'))
-    training = [a for a in samples if a['divisao'] == 'treino']
+    training = training_data(args.treino_ampliado)
     testing = [a for a in samples if a['divisao'] == 'teste']
     if args.teste_externo:
         testing = implementation.load_articles(args.teste_externo)
         if any(a.get('divisao') != 'teste' or not a.get('evento') for a in testing):
             parser.error('A amostra externa deve conter somente acontecimentos de teste.')
-        if {a['evento'] for a in samples} & {a['evento'] for a in testing}:
+        if {a['evento'] for a in samples + training} & {a['evento'] for a in testing}:
             parser.error('A amostra externa compartilha acontecimentos com a original.')
-        if {a['id'] for a in samples} & {a['id'] for a in testing}:
+        if {a['id'] for a in samples + training} & {a['id'] for a in testing}:
             parser.error('A amostra externa compartilha IDs com a original.')
     assert not {a['evento'] for a in training} & {a['evento'] for a in testing}
     pairs = [{'a': a['id'], 'b': b['id'], 'relacionadas': a['evento'] == b['evento']}
@@ -65,8 +67,12 @@ def main():
     baseline = sum(testing[i]['evento'] == testing[sim[i].argmax()]['evento']
                    for i in range(len(testing)) if testing[i]['id'] in eligible and np.max(sim[i]) >= 0)
     print(json.dumps({'versao_modelo': model['version'], 'amostra_teste': args.teste_externo.name if args.teste_externo else 'amostra_real.json',
+                      'amostra_treino_adicional': args.treino_ampliado.name if args.treino_ampliado else None,
                       'treino_noticias': len(training), 'treino_eventos': len({a['evento'] for a in training}),
-                      'treino_pares': len(pairs), 'teste_noticias': len(testing),
+                      'treino_pares': len(pairs), 'treino_pares_verificadora': model.get('verifier_training_pairs', len(pairs)),
+                      'treino_positivos_verificadora': model.get('verifier_training_positive', sum(p['relacionadas'] for p in pairs)),
+                      'modo_treino_verificadora': model.get('verifier_training', 'pares originais'),
+                      'teste_noticias': len(testing),
                       'teste_eventos': len({a['evento'] for a in testing}), 'sem_comparacao': abstained,
                       'acertos_top1_exploradora': hits, 'baseline_tfidf_top1': baseline,
                       'noticias_comparaveis': len(eligible), 'pares_possiveis': total_pairs,
